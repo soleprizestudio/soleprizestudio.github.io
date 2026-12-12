@@ -36,8 +36,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dice" />
-    <script type="module" crossorigin src="/board-game-dice/assets/index-8c3Y13Ze.js"></script>
-    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-CIqbYSY1.css">
+    <script type="module" crossorigin src="/board-game-dice/assets/index-D408xArF.js"></script>
+    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-8ZAEyXV-.css">
   </head>
   <body>
     <div id="loading" data-i18n="loading">Setting up the dice tray…</div>
@@ -75,18 +75,20 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
+        <div class="sbTabs seg" role="tablist">
+          <button type="button" role="tab" data-tab="games" aria-selected="true" data-i18n="tabGames">Games</button>
+          <button type="button" role="tab" data-tab="history" aria-selected="false" data-i18n="sectionHistory">History</button>
+          <button type="button" role="tab" data-tab="settings" aria-selected="false" data-i18n="sectionSettings">Settings</button>
+        </div>
         <div class="sbScroll">
-          <section>
-            <div class="sectionLabel" data-i18n="sectionGames">Game</div>
-            <div id="tplList"></div>
+          <section data-panel="games" role="tabpanel">
             <button id="newTplBtn" type="button" data-i18n="newTemplate">+ New template</button>
+            <div id="tplList"></div>
           </section>
-          <section>
-            <div class="sectionLabel" data-i18n="sectionHistory">History</div>
+          <section data-panel="history" role="tabpanel" hidden>
             <div id="historyList"></div>
           </section>
-          <section>
-            <div class="sectionLabel" data-i18n="sectionSettings">Settings</div>
+          <section data-panel="settings" role="tabpanel" hidden>
             <div class="settingRow">
               <div class="settingText">
                 <span data-i18n="shakeTitle">Shake to roll</span>
@@ -101,8 +103,8 @@
               </div>
               <button id="loginBtn" class="pillBtn" type="button"></button>
             </div>
+            <p id="legalNotice" data-i18n="trademarkNotice"></p>
           </section>
-          <p id="legalNotice" data-i18n="trademarkNotice"></p>
         </div>
       </aside>
       <div id="scrim"></div>
