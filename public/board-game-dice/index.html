@@ -36,67 +36,102 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dice" />
-    <script type="module" crossorigin src="/board-game-dice/assets/index-DF88Vk78.js"></script>
-    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-DPsFtjAo.css">
+    <script type="module" crossorigin src="/board-game-dice/assets/index-BjKzlXoL.js"></script>
+    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-CIqbYSY1.css">
   </head>
   <body>
     <div id="loading" data-i18n="loading">Setting up the dice tray…</div>
     <canvas id="scene"></canvas>
 
-    <div class="plaque" id="panel">
-      <div id="panelHead">
-        <h1 data-i18n="appTitle">Board Game Dice</h1>
-        <div id="panelHeadRight">
-          <div id="langToggle" role="group" aria-label="Language">
-            <button data-lang="en" title="English">EN</button>
-            <button data-lang="ko" title="한국어">KO</button>
+    <div id="app">
+      <!-- Top bar: shown in stacked (portrait) and side (short landscape) layouts -->
+      <header id="topbar" class="glass">
+        <button id="menuBtn" class="iconBtn" type="button" data-i18n-aria="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <button id="gameChip" class="chip" type="button">
+          <span id="gameChipName"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </button>
+        <div class="langToggle seg" role="group" aria-label="Language">
+          <button data-lang="en" type="button" title="English">EN</button>
+          <button data-lang="ko" type="button" title="한국어">KO</button>
+        </div>
+      </header>
+
+      <!-- Menu: fixed sidebar in the wide layout, drawer/bottom sheet otherwise -->
+      <aside id="sidebar" class="glass" data-i18n-aria="menu">
+        <div class="sheetHandle" aria-hidden="true"></div>
+        <div class="sbHead">
+          <div class="brand">
+            <img src="/board-game-dice/favicon.svg" alt="" width="28" height="28" />
+            <h1 data-i18n="appTitle">Board Game Dice</h1>
           </div>
-          <button id="panelToggle" data-i18n-aria="panelToggleAria">▾</button>
+          <div class="langToggle seg" role="group" aria-label="Language">
+            <button data-lang="en" type="button" title="English">EN</button>
+            <button data-lang="ko" type="button" title="한국어">KO</button>
+          </div>
+          <button id="sidebarClose" class="iconBtn" type="button" data-i18n-aria="close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
-      </div>
-      <div id="panelBody">
-        <div id="loginRow">
-          <span id="loginStatus"></span>
-          <button id="loginBtn"></button>
+        <div class="sbScroll">
+          <section>
+            <div class="sectionLabel" data-i18n="sectionGames">Game</div>
+            <div id="tplList"></div>
+            <button id="newTplBtn" type="button" data-i18n="newTemplate">+ New template</button>
+          </section>
+          <section>
+            <div class="sectionLabel" data-i18n="sectionHistory">History</div>
+            <div id="historyList"></div>
+          </section>
+          <section>
+            <div class="sectionLabel" data-i18n="sectionSettings">Settings</div>
+            <div class="settingRow">
+              <div class="settingText">
+                <span data-i18n="shakeTitle">Shake to roll</span>
+                <small id="shakeStatus"></small>
+              </div>
+              <button id="shakeBtn" class="switch" type="button" role="switch" aria-checked="false"></button>
+            </div>
+            <div class="settingRow">
+              <div class="settingText">
+                <span data-i18n="syncTitle">Google Drive sync</span>
+                <small id="loginStatus"></small>
+              </div>
+              <button id="loginBtn" class="pillBtn" type="button"></button>
+            </div>
+          </section>
+          <p id="legalNotice" data-i18n="trademarkNotice"></p>
         </div>
+      </aside>
+      <div id="scrim"></div>
 
-        <div class="sectionLabel" data-i18n="sectionGames">Game</div>
-        <div id="tplList"></div>
-        <button id="newTplBtn" data-i18n="newTemplate">+ New template</button>
-
-        <div class="sectionLabel" data-i18n="sectionHistory">History</div>
-        <div id="historyList"></div>
-
-        <div id="shakeRow">
-          <button id="shakeBtn"></button>
-          <span id="shakeStatus"></span>
+      <!-- Results + roll button -->
+      <section id="dock" class="glass">
+        <div class="dockScore">
+          <div class="label" data-i18n="total">Total</div>
+          <div id="sumVal">–</div>
         </div>
-
-        <p id="legalNotice" data-i18n="trademarkNotice"></p>
-      </div>
-    </div>
-
-    <div class="plaque" id="bottomBar">
-      <div id="scoreboard">
-        <div class="label" data-i18n="total">Total</div>
-        <div class="sum" id="sumVal">–</div>
-        <div id="faces"></div>
-        <div id="faceGroups"></div>
-        <div id="scoreboardActions">
-          <button id="releaseHoldBtn" data-i18n="releaseHolds">Release holds</button>
-          <button id="resetRoundBtn" data-i18n="resetRound">Reset round</button>
+        <div class="dockDetail">
+          <div id="faces"></div>
+          <div id="faceGroups"></div>
+          <div id="scoreboardActions">
+            <button id="releaseHoldBtn" type="button" data-i18n="releaseHolds">Release holds</button>
+            <button id="resetRoundBtn" type="button" data-i18n="resetRound">Reset round</button>
+          </div>
         </div>
-      </div>
-      <div id="rollArea">
-        <button id="rollBtn" data-i18n="roll">Roll</button>
-        <div id="status"></div>
-      </div>
+        <div class="dockRoll">
+          <button id="rollBtn" type="button" data-i18n="roll">Roll</button>
+          <div id="status"></div>
+        </div>
+      </section>
     </div>
 
     <!-- Template editor: modal so it never depends on panel height / scroll -->
     <div id="tplModal" hidden>
       <div id="tplModalBackdrop"></div>
-      <div id="newTplForm" class="plaque" role="dialog" aria-modal="true" aria-labelledby="tplFormTitle">
+      <div id="newTplForm" class="glass" role="dialog" aria-modal="true" aria-labelledby="tplFormTitle">
         <div class="tplFormHead">
           <div id="tplFormTitle" class="tplFormTitle"></div>
           <button id="closeTplBtn" type="button" aria-label="Close">✕</button>
