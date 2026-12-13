@@ -12,7 +12,14 @@
   <meta property="og:image" content="https://soleprizestudio.github.io/physics-lotto/icon.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="canonical" href="https://soleprizestudio.github.io/physics-lotto/" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Physics Lotto" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -24,8 +31,8 @@
     "inLanguage": ["ko","en","ja","zh-CN","zh-TW","vi","es","fr","de","it","pt","ru","tr","nl","pl","sv","el","he","ms"]
   }
   </script>
-  <script type="module" crossorigin src="./assets/index-miTj-5pl.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BdVD7AOc.css">
+  <script type="module" crossorigin src="./assets/index-DM3O6Y6d.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DeF-oPc2.css">
 </head>
 <body>
   <div id="app"></div>
@@ -46,6 +53,7 @@
         <div class="title" data-i18n="title">PHYSICS LOTTO</div>
         <div class="sub" data-i18n="sub"></div>
       </div>
+      <button id="btnInstall" class="btn ghost install-btn" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v7M8.5 11.5h7"/></svg><span data-i18n="installShort">Install</span></button>
     </div>
     <div class="game-picker">
       <div class="picker-row">
@@ -72,6 +80,25 @@
     <p id="histHint" class="hist-hint"></p>
     <ul id="histList"></ul>
   </aside>
+
+  <div id="slipPreview" hidden role="dialog" aria-modal="true">
+    <div class="sp-card">
+      <img id="spImg" alt="" />
+      <p id="spHint" class="sp-hint"></p>
+      <div class="sp-actions">
+        <button id="spClose" class="btn">Close</button>
+        <button id="spSave" class="btn primary">Save to Photos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installHelp" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ihTitle">
+    <div class="sp-card">
+      <b id="ihTitle" class="ih-title" data-i18n="installTitle">Add to Home Screen</b>
+      <p id="ihText" class="ih-text" data-i18n="installIosHint"></p>
+      <div class="sp-actions"><button id="ihClose" class="btn primary" data-i18n="close">Close</button></div>
+    </div>
+  </div>
 
   <footer id="bottombar">
     <div id="statusWrap"><div id="status" class="status"></div></div>
