@@ -24,8 +24,8 @@
     "inLanguage": ["ko","en","ja","zh-CN","zh-TW","vi","es","fr","de","it","pt","ru","tr","nl","pl","sv","el","he","ms"]
   }
   </script>
-  <script type="module" crossorigin src="./assets/index-Cy59paJz.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DJJixFKd.css">
+  <script type="module" crossorigin src="./assets/index-cAppwzRA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DktRQC1w.css">
 </head>
 <body>
   <div id="app"></div>
@@ -41,7 +41,7 @@
 
   <header id="topbar">
     <div class="brand">
-      <div class="logo">⚪</div>
+      <div class="logo"><img src="./icon.png" alt="" width="42" height="42" /></div>
       <div>
         <div class="title" data-i18n="title">PHYSICS LOTTO</div>
         <div class="sub" data-i18n="sub"></div>
@@ -67,11 +67,9 @@
   <aside id="historyPanel" hidden>
     <div class="hist-head">
       <span id="histTitle">History</span>
-      <span class="hist-actions">
-        <button id="btnSavePng" class="btn mini" disabled>Save PNG</button>
-        <button id="btnHistClose" class="h-close" aria-label="close">✕</button>
-      </span>
+      <button id="btnHistClose" class="h-close" aria-label="close">✕</button>
     </div>
+    <p id="histHint" class="hist-hint"></p>
     <ul id="histList"></ul>
   </aside>
 
@@ -82,9 +80,9 @@
     <div class="controls">
       <button id="btnDraw" class="btn primary" data-i18n="start">Start Draw</button>
       <button id="btnReset" class="btn" data-i18n="reset">Reset</button>
-      <button id="btnSpeed" class="btn ghost" title="speed">1×</button>
-      <button id="btnSound" class="btn ghost" title="sound">🔊</button>
-      <button id="btnHistory" class="btn ghost" title="history">🧾<span id="histBadge" class="badge" hidden></span></button>
+      <button id="btnSpeed" class="btn ghost">1×</button>
+      <button id="btnSound" class="btn ghost icon-btn" aria-pressed="true"><svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+      <button id="btnHistory" class="btn ghost icon-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span id="histBadge" class="badge" hidden></span></button>
     </div>
   </footer>
 
