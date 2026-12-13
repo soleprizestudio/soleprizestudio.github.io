@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Board Game Dice</title>
     <meta name="description" content="Physics-based 3D dice tray for tabletop games. d4–d20, 21 game templates, statistically verified fairness." />
-    <meta name="theme-color" content="#16332a" />
+    <meta name="theme-color" content="#0d1d18" />
     <link rel="canonical" href="https://soleprizestudio.github.io/board-game-dice/" />
 
     <!-- Link previews (KakaoTalk, Slack, Discord, iMessage, Facebook, X…).
@@ -36,8 +36,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dice" />
-    <script type="module" crossorigin src="/board-game-dice/assets/index-CrdJx5Z0.js"></script>
-    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-C6-Kf0qL.css">
+    <script type="module" crossorigin src="/board-game-dice/assets/index-B8Ug-SFL.js"></script>
+    <link rel="stylesheet" crossorigin href="/board-game-dice/assets/index-BTLzujk5.css">
   </head>
   <body>
     <div id="loading" data-i18n="loading">Setting up the dice tray…</div>
@@ -67,13 +67,12 @@
             <img src="/board-game-dice/favicon.svg" alt="" width="28" height="28" />
             <h1 data-i18n="appTitle">Board Game Dice</h1>
           </div>
+          <button id="installBtn" class="iconBtn" type="button" data-i18n-aria="installTitle" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M12 8v6m-3-3h6" /></svg>
+          </button>
           <button id="syncBtn" class="iconBtn" type="button" data-state="off" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.1 4.7 4.7 0 0 0 7 18.5z" /></svg>
           </button>
-          <div class="langToggle seg" role="group" aria-label="Language">
-            <button data-lang="en" type="button" title="English">EN</button>
-            <button data-lang="ko" type="button" title="한국어">KO</button>
-          </div>
           <button id="sidebarClose" class="iconBtn" type="button" data-i18n-aria="close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
@@ -92,6 +91,13 @@
             <div id="historyList"></div>
           </section>
           <section data-panel="settings" role="tabpanel" hidden>
+            <div class="settingRow">
+              <div class="settingText"><span>Language · 언어</span></div>
+              <div class="langToggle seg" role="group" aria-label="Language">
+                <button data-lang="en" type="button" title="English">EN</button>
+                <button data-lang="ko" type="button" title="한국어">KO</button>
+              </div>
+            </div>
             <div class="settingRow">
               <div class="settingText">
                 <span data-i18n="shakeTitle">Shake to roll</span>
@@ -135,6 +141,14 @@
     </div>
 
     <!-- Template editor: modal so it never depends on panel height / scroll -->
+    <div id="installGuide" class="guideModal" hidden>
+      <div class="guideBackdrop"></div>
+      <div class="guideCard glass" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+        <h2 id="installGuideTitle" data-i18n="installTitle">Add to Home Screen</h2>
+        <ol id="installSteps"></ol>
+        <button id="installGuideOk" type="button" data-i18n="gotIt">Got it</button>
+      </div>
+    </div>
     <div id="tplModal" hidden>
       <div id="tplModalBackdrop"></div>
       <div id="newTplForm" class="glass" role="dialog" aria-modal="true" aria-labelledby="tplFormTitle">
