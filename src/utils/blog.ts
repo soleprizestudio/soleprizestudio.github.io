@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { Post, Taxonomy } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
+import { DEFAULT_LOCALE, type Locale } from '~/i18n';
 
 const generatePermalink = async ({
   id,
@@ -72,9 +73,15 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     showComments = true,
     showToc = true,
     metadata = {},
+    lang = 'ko',
+    translationKey: rawTranslationKey,
   } = data;
 
-  const slug = cleanSlug(id); // cleanSlug(rawSlug.split('/').pop());
+  // A translation is a sibling file (post-en.md) carrying the Korean post's
+  // translationKey, so both language versions share one slug and their URLs
+  // differ only by the /en prefix - which is what hreflang pairs on.
+  const translationKey = cleanSlug(rawTranslationKey || id);
+  const slug = translationKey;
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
@@ -94,10 +101,14 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
       title: tag,
     }));
 
+  const basePermalink = await generatePermalink({ id, slug, publishDate, category: category?.slug });
+
   return {
     id: id,
     slug: slug,
-    permalink: await generatePermalink({ id, slug, publishDate, category: category?.slug }),
+    permalink: lang === DEFAULT_LOCALE ? basePermalink : `${lang}/${basePermalink}`,
+    lang,
+    translationKey,
 
     publishDate: publishDate,
     updateDate: updateDate,
@@ -156,8 +167,8 @@ export const blogTagRobots = APP_BLOG.tag.robots;
 
 export const blogPostsPerPage = APP_BLOG?.postsPerPage;
 
-/** */
-export const fetchPosts = async (): Promise<Array<Post>> => {
+/** Every post in every language. */
+const fetchAllPosts = async (): Promise<Array<Post>> => {
   if (!_posts) {
     _posts = await load();
   }
@@ -165,11 +176,34 @@ export const fetchPosts = async (): Promise<Array<Post>> => {
   return _posts;
 };
 
+/** Posts written in one language. */
+export const fetchPostsFor = async (locale: Locale): Promise<Array<Post>> =>
+  (await fetchAllPosts()).filter((post) => post.lang === locale);
+
+/**
+ * Korean posts. The Korean blog - list, categories, tags, search - is built
+ * from this, so English translations never show up there.
+ */
+export const fetchPosts = async (): Promise<Array<Post>> => fetchPostsFor(DEFAULT_LOCALE);
+
+/** Languages a post exists in, for hreflang and the language switcher. */
+export const getPostLocales = async (post: Post): Promise<Locale[]> => {
+  const all = await fetchAllPosts();
+  const langs = new Set(all.filter((p) => p.translationKey === post.translationKey).map((p) => p.lang));
+  return ([DEFAULT_LOCALE, 'en'] as Locale[]).filter((l) => langs.has(l));
+};
+
+/** Languages the blog itself has posts in. */
+export const getBlogLocales = async (): Promise<Locale[]> => {
+  const all = await fetchAllPosts();
+  return ([DEFAULT_LOCALE, 'en'] as Locale[]).filter((l) => all.some((p) => p.lang === l));
+};
+
 /** */
 export const findPostsBySlugs = async (slugs: Array<string>): Promise<Array<Post>> => {
   if (!Array.isArray(slugs)) return [];
 
-  const posts = await fetchPosts();
+  const posts = await fetchAllPosts();
 
   return slugs.reduce(function (r: Array<Post>, slug: string) {
     posts.some(function (post: Post) {
@@ -183,7 +217,7 @@ export const findPostsBySlugs = async (slugs: Array<string>): Promise<Array<Post
 export const findPostsByIds = async (ids: Array<string>): Promise<Array<Post>> => {
   if (!Array.isArray(ids)) return [];
 
-  const posts = await fetchPosts();
+  const posts = await fetchAllPosts();
 
   return ids.reduce(function (r: Array<Post>, id: string) {
     posts.some(function (post: Post) {
@@ -233,6 +267,25 @@ export const getStaticPathsBlogPost = async () => {
     },
     props: { post },
   }));
+};
+
+/** English post pages, at /en/posts/<slug>/. */
+export const getStaticPathsBlogPostEn = async () => {
+  if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
+  return (await fetchPostsFor('en')).map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+};
+
+/** English blog list, at /en/posts/ and /en/posts/<n>/. */
+export const getStaticPathsBlogListEn = async ({ paginate }: { paginate: PaginateFunction }) => {
+  if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
+  const posts = await fetchPostsFor('en');
+  // paginate([]) still yields an empty first page; with no English posts there
+  // should be no /en/posts/ at all rather than a thin "nothing here" page.
+  if (posts.length === 0) return [];
+  return paginate(posts, { pageSize: blogPostsPerPage });
 };
 
 /** */
@@ -287,7 +340,7 @@ export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFu
 
 /** */
 export async function getRelatedPosts(originalPost: Post, maxResults: number = 4): Promise<Post[]> {
-  const allPosts = await fetchPosts();
+  const allPosts = await fetchPostsFor(originalPost.lang);
   const originalTagsSet = new Set(originalPost.tags ? originalPost.tags.map((tag) => tag.slug) : []);
 
   const postsWithScores = allPosts.reduce((acc: { post: Post; score: number }[], iteratedPost: Post) => {

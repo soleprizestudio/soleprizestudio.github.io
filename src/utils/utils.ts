@@ -1,13 +1,13 @@
 import { I18N } from 'astrowind:config';
 
-export const formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(I18N?.language, {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
 
-export const getFormattedDate = (date: Date): string => (date ? formatter.format(date) : '');
+export const formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(I18N?.language, dateOptions);
+const englishFormatter = new Intl.DateTimeFormat('en', dateOptions);
+
+/** Dates follow the page's language: 2026년 12월 18일 / Dec 18, 2026. */
+export const getFormattedDate = (date: Date, locale?: string): string =>
+  date ? (locale === 'en' ? englishFormatter : formatter).format(date) : '';
 
 export const trim = (str = '', ch?: string) => {
   let start = 0,

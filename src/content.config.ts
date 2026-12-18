@@ -69,6 +69,16 @@ const pageFeatureToggles = (defaults: { showComments?: boolean; showToc?: boolea
     .default(defaults.showToc ?? true),
 });
 
+// Translations live as sibling files (e.g. board-game-dice-en.md) rather than
+// separate folders, so the CMS keeps showing one flat list per collection.
+// `lang` marks which language a file is, and `translationKey` pairs it with its
+// counterpart - that shared key is also what the URL slug is built from, so
+// /games/<key> and /en/games/<key> line up for hreflang.
+const localeFields = () => ({
+  lang: z.enum(['ko', 'en']).optional().default('ko'),
+  translationKey: z.string().optional(),
+});
+
 const postCollection = defineCollection({
   loader: glob({ pattern: ['*.md', '*.mdx'], base: 'src/data/posts' }),
   schema: z.object({
@@ -84,20 +94,11 @@ const postCollection = defineCollection({
     tags: z.array(z.string()).optional(),
     author: z.string().optional(),
 
+    ...localeFields(),
     ...pageFeatureToggles(),
 
     metadata: metadataDefinition(),
   }),
-});
-
-// Translations live as sibling files (e.g. board-game-dice-en.md) rather than
-// separate folders, so the CMS keeps showing one flat list per collection.
-// `lang` marks which language a file is, and `translationKey` pairs it with its
-// counterpart - that shared key is also what the URL slug is built from, so
-// /games/<key> and /en/games/<key> line up for hreflang.
-const localeFields = () => ({
-  lang: z.enum(['ko', 'en']).optional().default('ko'),
-  translationKey: z.string().optional(),
 });
 
 const gamesCollection = defineCollection({

@@ -79,6 +79,9 @@ async function loadEntries(
       if (!data || data.draft) return;
 
       const slug = file.replace(/\.mdx?$/, '');
+      // An English post lives at /en/posts/<translationKey>, not at its filename.
+      const isEnglishPost = type === 'posts' && data.lang === 'en' && typeof data.translationKey === 'string';
+      const urlPath = isEnglishPost ? `/en/posts/${data.translationKey}` : `/${type}/${slug}`;
       const title = typeof data.title === 'string' ? data.title : slug;
       const description =
         (typeof data.description === 'string' && data.description) ||
@@ -92,7 +95,7 @@ async function loadEntries(
           ? await generateIcon(rootDir, imageField, `${type}-${slug}`)
           : undefined;
 
-      entries[`/${type}/${slug}`] = { type, title, description, iconPath };
+      entries[urlPath] = { type, title, description, iconPath };
     })
   );
 

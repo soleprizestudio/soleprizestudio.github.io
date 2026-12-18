@@ -1,0 +1,49 @@
+---
+import type { Page } from 'astro';
+import Layout from '~/layouts/PageLayout.astro';
+import BlogList from '~/components/blog/List.astro';
+import BlogToolbar from '~/components/blog/BlogToolbar.astro';
+import Headline from '~/components/blog/Headline.astro';
+import Pagination from '~/components/blog/Pagination.astro';
+
+import { blogListRobots, findCategories, getBlogLocales } from '~/utils/blog';
+import { DEFAULT_LOCALE, getLocaleFromUrl, useTranslations } from '~/i18n';
+import type { Post } from '~/types';
+
+export interface Props {
+  page: Page<Post>;
+}
+
+const { page } = Astro.props;
+const currentPage = page.currentPage ?? 1;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+
+// Categories and the search box are built over the Korean posts; the English
+// list is still short enough to read without them.
+const showToolbar = locale === DEFAULT_LOCALE && page.data.length > 0;
+const categories = showToolbar ? await findCategories() : [];
+
+const metadata = {
+  title: `${t('blog.title')}${currentPage > 1 ? ` — ${t('blog.page').replace('{n}', String(currentPage))}` : ''}`,
+  robots: {
+    index: blogListRobots?.index && currentPage === 1,
+    follow: blogListRobots?.follow,
+  },
+  openGraph: {
+    type: 'blog',
+  },
+};
+
+const locales = await getBlogLocales();
+---
+
+<Layout metadata={metadata} locales={locales}>
+  <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
+    <Headline tagline="Posts" subtitle={t('blog.subtitle')}>{t('blog.title')}</Headline>
+    {page.data.length === 0 && <p class="text-muted text-center">{t('blog.empty')}</p>}
+    {showToolbar && <BlogToolbar categories={categories} />}
+    <BlogList posts={page.data} />
+    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
+  </section>
+</Layout>

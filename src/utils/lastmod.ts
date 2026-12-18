@@ -76,8 +76,11 @@ export function buildLastmodIndex(rootDir: string): Record<string, string> {
     console.warn('[lastmod] shallow git clone - dating pages from frontmatter only, commit dates skipped');
   }
 
-  const collections: Array<{ dir: string; urlFor: (key: string) => string[] }> = [
-    { dir: 'src/data/posts', urlFor: (key) => [`/posts/${key}`] },
+  // Posts are translated one at a time and can lag their original, so each
+  // language version is dated on its own; app and game pages are rebuilt
+  // together, so a pair shares the later date.
+  const collections: Array<{ dir: string; urlFor: (key: string, lang: string) => string[] }> = [
+    { dir: 'src/data/posts', urlFor: (key, lang) => [lang === 'en' ? `/en/posts/${key}` : `/posts/${key}`] },
     { dir: 'src/data/games', urlFor: (key) => [`/games/${key}`, `/en/games/${key}`] },
     { dir: 'src/data/apps', urlFor: (key) => [`/apps/${key}`, `/en/apps/${key}`] },
   ];
@@ -103,7 +106,7 @@ export function buildLastmodIndex(rootDir: string): Record<string, string> {
       if (!date) continue;
 
       const key = field(fm, 'translationKey') || file.replace(/\.mdx?$/, '');
-      for (const url of urlFor(key)) {
+      for (const url of urlFor(key, field(fm, 'lang') || 'ko')) {
         // Translation pairs share a key, so keep whichever side changed last.
         if (!index[url] || index[url] < date) index[url] = date;
       }

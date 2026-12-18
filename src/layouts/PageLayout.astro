@@ -4,8 +4,9 @@ import Header from '~/components/widgets/Header.astro';
 import Footer from '~/components/widgets/Footer.astro';
 
 import { headerData, footerData } from '~/navigation';
-import { DEFAULT_LOCALE, LOCALES, getLocaleFromUrl, localePath, useTranslations, type Locale } from '~/i18n';
+import { LOCALES, getLocaleFromUrl, localePath, useTranslations, type Locale } from '~/i18n';
 import { getLocalizedEntries, entryPath } from '~/utils/localizedContent';
+import { getBlogLocales } from '~/utils/blog';
 
 import type { MetaData } from '~/types';
 
@@ -24,6 +25,7 @@ const lp = (path: string) => localePath(path, locale);
 
 const games = await getLocalizedEntries('games', locale);
 const apps = await getLocalizedEntries('apps', locale);
+const hasBlog = (await getBlogLocales()).includes(locale);
 
 const headerLinks = [
   { text: t('nav.home'), href: lp('/') },
@@ -37,9 +39,9 @@ const headerLinks = [
     href: lp('/apps'),
     links: apps.map((app) => ({ text: app.data.title, href: entryPath('apps', app) })),
   },
-  // The blog is Korean-only for now, so it stays out of the English nav
-  // rather than dropping English readers into Korean posts.
-  ...(locale === DEFAULT_LOCALE ? [{ text: t('nav.blog'), href: lp('/posts') }] : []),
+  // Only languages that actually have published posts get a Blog link, so
+  // nobody is sent to an empty list.
+  ...(hasBlog ? [{ text: t('nav.blog'), href: lp('/posts') }] : []),
   { text: t('nav.about'), href: lp('/about') },
   { text: t('nav.contact'), href: lp('/contact') },
 ];
@@ -55,7 +57,7 @@ const footerLinks = [
     href: lp('/apps'),
     links: apps.map((app) => ({ text: app.data.title, href: entryPath('apps', app) })),
   },
-  ...(locale === DEFAULT_LOCALE ? [{ title: t('nav.blog'), href: lp('/posts'), links: [] }] : []),
+  ...(hasBlog ? [{ title: t('nav.blog'), href: lp('/posts'), links: [] }] : []),
   {
     title: 'SolePrize Studio',
     links: [

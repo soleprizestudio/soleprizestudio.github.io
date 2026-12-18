@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { getPermalink } from '~/utils/permalinks';
 import Button from '~/components/ui/Button.astro';
+import { getLocaleFromUrl, useTranslations } from '~/i18n';
 
 export interface Props {
   prevUrl?: string;
@@ -10,7 +11,8 @@ export interface Props {
   nextText?: string;
 }
 
-const { prevUrl, nextUrl, prevText = '최신 게시물', nextText = '이전 게시물' } = Astro.props;
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+const { prevUrl, nextUrl, prevText = t('blog.newer'), nextText = t('blog.older') } = Astro.props;
 ---
 
 {

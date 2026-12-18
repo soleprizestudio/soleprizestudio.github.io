@@ -11,6 +11,7 @@ import ViewCounter from '~/components/common/ViewCounter.astro';
 
 import { getPermalink } from '~/utils/permalinks';
 import { getFormattedDate } from '~/utils/utils';
+import { getLocaleFromUrl, useTranslations } from '~/i18n';
 
 import type { Post } from '~/types';
 
@@ -20,6 +21,8 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
 ---
 
 <section class="py-8 sm:py-16 lg:py-20 mx-auto lg:max-w-6xl lg:px-6">
@@ -33,11 +36,13 @@ const { post, url } = Astro.props;
         <div class="flex justify-between items-start gap-2 max-w-3xl mx-auto mt-0 mb-2 px-4 sm:px-6">
           <p class="min-w-0">
             <Icon name="tabler:clock" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
-            <time datetime={String(post.publishDate)} class="inline-block">{getFormattedDate(post.publishDate)}</time>
+            <time datetime={String(post.publishDate)} class="inline-block"
+              >{getFormattedDate(post.publishDate, locale)}</time
+            >
             {
               post.readingTime && (
                 <>
-                  &nbsp;· <span>{post.readingTime}</span>분 소요
+                  &nbsp;· <span>{t('blog.readingTime').replace('{n}', String(post.readingTime))}</span>
                 </>
               )
             }
@@ -65,7 +70,7 @@ const { post, url } = Astro.props;
           {
             post.draft && (
               <span class="inline-block align-middle mr-2 px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                초안
+                {t('blog.draft')}
               </span>
             )
           }

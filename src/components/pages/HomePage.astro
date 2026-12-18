@@ -3,8 +3,9 @@ import Layout from '~/layouts/PageLayout.astro';
 import Hero from '~/components/widgets/Hero.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
-import { DEFAULT_LOCALE, getLocaleFromUrl, localePath, useTranslations } from '~/i18n';
+import { getLocaleFromUrl, localePath, useTranslations } from '~/i18n';
 import { siteNodes } from '~/utils/schema';
+import { getBlogLocales } from '~/utils/blog';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -18,8 +19,9 @@ const metadata = {
 
 const jsonLd = siteNodes(t('home.subtitle'));
 
-// What the studio publishes. The blog only appears in Korean, matching the
-// nav - there is no English blog to send readers to yet.
+// What the studio publishes. The blog card follows the nav: it only shows in
+// a language that has published posts.
+const hasBlog = (await getBlogLocales()).includes(locale);
 const sections = [
   {
     title: t('nav.games'),
@@ -33,7 +35,7 @@ const sections = [
     icon: 'tabler:apps',
     callToAction: { text: t('home.seeApps'), href: lp('/apps') },
   },
-  ...(locale === DEFAULT_LOCALE
+  ...(hasBlog
     ? [
         {
           title: t('nav.blog'),

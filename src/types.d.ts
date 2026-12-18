@@ -38,6 +38,11 @@ export interface Post {
 
   /** Estimated reading time in minutes. */
   readingTime?: number;
+
+  /** Language the post is written in. */
+  lang: 'ko' | 'en';
+  /** Shared by a post and its translation; also the slug both URLs use. */
+  translationKey: string;
 }
 
 export interface Taxonomy {
