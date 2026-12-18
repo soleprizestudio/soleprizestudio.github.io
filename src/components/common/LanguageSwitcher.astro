@@ -1,0 +1,27 @@
+---
+export interface Props {
+  options: Array<{ code: string; label: string; short: string; href: string; isActive: boolean }>;
+  class?: string;
+}
+
+const { options, class: className = '' } = Astro.props;
+---
+
+<div class:list={['flex items-center text-sm', className]}>
+  {
+    options.map(({ code, label, short, href, isActive }, index) => (
+      <>
+        {index > 0 && <span class="text-muted mx-1">/</span>}
+        {isActive ? (
+          <span class="text-primary font-semibold px-1" aria-current="true" lang={code}>
+            {short}
+          </span>
+        ) : (
+          <a href={href} class="text-muted hover:text-primary px-1" hreflang={code} lang={code} title={label}>
+            {short}
+          </a>
+        )}
+      </>
+    ))
+  }
+</div>
