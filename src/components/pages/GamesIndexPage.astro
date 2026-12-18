@@ -1,9 +1,10 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
-import Features from '~/components/widgets/Features.astro';
+import PageIntro from '~/components/ui/PageIntro.astro';
+import ProductCard from '~/components/ui/ProductCard.astro';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
 import { getLocalizedEntries, entryPath } from '~/utils/localizedContent';
+import { navyBody, pageSection, plainCard } from '~/utils/ui';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -14,28 +15,30 @@ const metadata = { title: t('games.title'), description: t('games.subtitle') };
 ---
 
 <Layout metadata={metadata}>
-  <HeroText tagline="Games" title={t('games.title')} subtitle={t('games.subtitle')}>
-    <Fragment slot="content">
-      <p class="text-muted max-w-2xl mx-auto">{t('games.intro')}</p>
-    </Fragment>
-  </HeroText>
+  <section class={pageSection}>
+    <!-- Lead card on the left, games beside it. A single game takes both columns. -->
+    <div class="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+      <PageIntro label={t('games.title')} title={t('games.subtitle')} class="md:col-span-2 lg:col-span-1">
+        <p class={`mt-4 ${navyBody}`}>{t('games.intro')}</p>
+      </PageIntro>
 
-  {games.length === 0 && <p class="text-muted text-center pb-16">{t('games.empty')}</p>}
+      {games.length === 0 && <p class={`${plainCard} text-muted md:col-span-2`}>{t('games.empty')}</p>}
 
-  <Features
-    columns={Math.min(2, Math.max(games.length, 1))}
-    classes={{ container: 'pt-0 md:pt-0 lg:pt-0' }}
-    items={games.map((game) => ({
-      title: game.data.title,
-      description: game.data.teaser,
-      icon: 'tabler:device-gamepad-2',
-      image: game.data.thumbnail
-        ? { src: game.data.thumbnail, alt: `${game.data.title} ${t('games.thumbnailAlt')}` }
-        : undefined,
-      callToAction: {
-        text: t('games.viewDetail'),
-        href: entryPath('games', game),
-      },
-    }))}
-  />
+      {
+        games.map((game) => (
+          <ProductCard
+            title={game.data.title}
+            description={game.data.teaser}
+            image={game.data.thumbnail}
+            icon="tabler:device-gamepad-2"
+            href={entryPath('games', game)}
+            kind={t('home.kind.webGame')}
+            detailText={t('games.viewDetail')}
+            action={{ text: t('home.tryNow'), href: game.data.playPath, external: false }}
+            class={games.length === 1 ? 'md:col-span-2' : ''}
+          />
+        ))
+      }
+    </div>
+  </section>
 </Layout>

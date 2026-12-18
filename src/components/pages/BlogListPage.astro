@@ -1,10 +1,7 @@
 ---
 import type { Page } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
-import BlogList from '~/components/blog/List.astro';
-import BlogToolbar from '~/components/blog/BlogToolbar.astro';
-import Headline from '~/components/blog/Headline.astro';
-import Pagination from '~/components/blog/Pagination.astro';
+import BlogIndex from '~/components/blog/BlogIndex.astro';
 
 import { blogListRobots, findCategories, getBlogLocales } from '~/utils/blog';
 import { DEFAULT_LOCALE, getLocaleFromUrl, useTranslations } from '~/i18n';
@@ -39,11 +36,12 @@ const locales = await getBlogLocales();
 ---
 
 <Layout metadata={metadata} locales={locales}>
-  <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
-    <Headline tagline="Posts" subtitle={t('blog.subtitle')}>{t('blog.title')}</Headline>
-    {page.data.length === 0 && <p class="text-muted text-center">{t('blog.empty')}</p>}
-    {showToolbar && <BlogToolbar categories={categories} />}
-    <BlogList posts={page.data} />
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
-  </section>
+  <BlogIndex
+    label={t('blog.title')}
+    title={t('blog.subtitle')}
+    posts={page.data}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+    categories={showToolbar ? categories : undefined}
+  />
 </Layout>

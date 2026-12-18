@@ -1,24 +1,16 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { getBlogPermalink } from '~/utils/permalinks';
-import { I18N } from 'astrowind:config';
-import Button from '~/components/ui/Button.astro';
 import { getLocaleFromUrl, localePath, useTranslations } from '~/i18n';
+import { pillLarge } from '~/utils/ui';
 
-const { textDirection } = I18N;
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
 
-<div class="mx-auto px-6 sm:px-6 max-w-3xl pt-8 md:pt-4 pb-12 md:pb-20">
-  <Button variant="tertiary" class="px-3 md:px-3" href={localePath(getBlogPermalink(), locale)}>
-    {
-      textDirection === 'rtl' ? (
-        <Icon name="tabler:chevron-right" class="w-5 h-5 mr-1 -ml-1.5 rtl:-mr-1.5 rtl:ml-1" />
-      ) : (
-        <Icon name="tabler:chevron-left" class="w-5 h-5 mr-1 -ml-1.5 rtl:-mr-1.5 rtl:ml-1" />
-      )
-    }
+<div class="mt-10">
+  <a href={localePath(getBlogPermalink(), locale)} class={pillLarge}>
+    <Icon name="tabler:chevron-left" class="h-4 w-4" />
     {t('blog.backToList')}
-  </Button>
+  </a>
 </div>

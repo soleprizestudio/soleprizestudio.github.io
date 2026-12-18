@@ -3,10 +3,7 @@ import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 import { blogCategoryRobots, findCategories, getStaticPathsBlogCategory } from '~/utils/blog';
 
 import Layout from '~/layouts/PageLayout.astro';
-import BlogList from '~/components/blog/List.astro';
-import BlogToolbar from '~/components/blog/BlogToolbar.astro';
-import Headline from '~/components/blog/Headline.astro';
-import Pagination from '~/components/blog/Pagination.astro';
+import BlogIndex from '~/components/blog/BlogIndex.astro';
 
 export const prerender = true;
 
@@ -31,10 +28,13 @@ const metadata = {
 ---
 
 <Layout metadata={metadata} locales={['ko']}>
-  <section class="px-4 md:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
-    <Headline>{category.title}</Headline>
-    <BlogToolbar categories={categories} activeCategorySlug={category.slug} />
-    <BlogList posts={page.data} />
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
-  </section>
+  <BlogIndex
+    label="블로그 · 카테고리"
+    title={category.title}
+    posts={page.data}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+    categories={categories}
+    activeCategorySlug={category.slug}
+  />
 </Layout>

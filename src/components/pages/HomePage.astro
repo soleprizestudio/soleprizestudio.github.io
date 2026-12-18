@@ -9,6 +9,7 @@ import { fetchPostsFor, getBlogLocales } from '~/utils/blog';
 import { getLocalizedEntries, entryPath } from '~/utils/localizedContent';
 import { getFormattedDate } from '~/utils/utils';
 import { getPermalink } from '~/utils/permalinks';
+import { card, lift, pageSection, plainCard } from '~/utils/ui';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -74,18 +75,13 @@ const stats = [
   ...(hasBlog ? [{ value: posts.length, label: t('home.stats.posts'), href: lp('/posts') }] : []),
 ];
 
-const card = 'relative rounded-3xl border p-5 md:p-6';
 // App tiles are rows on phones; a tighter padding keeps all of them on the first screen.
 const tileCard = 'relative rounded-3xl border p-4 md:p-6';
-const plainCard = `${card} border-stone-200 bg-stone-50 dark:border-white/10 dark:bg-white/[0.04]`;
-// Whole-card links: the title link stretches over the card, and any other
-// link inside sits above it (relative z-10).
-const lift = 'transition duration-200 hover:-translate-y-0.5 hover:shadow-lg has-[a:focus-visible]:ring-2';
 ---
 
 <Layout metadata={metadata} jsonLd={jsonLd}>
   <!-- break-keep: Korean wraps at spaces, never in the middle of a word ("개 / 발자"). -->
-  <section class="not-prose mx-auto max-w-7xl break-keep px-3 pb-16 pt-2 md:px-6 md:pt-4">
+  <section class={pageSection}>
     <div class="grid gap-3 md:grid-flow-dense md:grid-cols-2 md:gap-4 lg:grid-cols-4">
       <!-- Intro -->
       <div

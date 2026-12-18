@@ -3,12 +3,13 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
-import Image from '~/components/common/Image.astro';
+import EntryIntro from '~/components/ui/EntryIntro.astro';
 import TableOfContents from '~/components/blog/TableOfContents.astro';
 import Giscus from '~/components/blog/Giscus.astro';
 import { getLocaleFromUrl, LOCALE_TAGS, useTranslations, type Locale } from '~/i18n';
 import { softwareNode } from '~/utils/schema';
 import { getCanonical } from '~/utils/permalinks';
+import { goldButton, navyBody, pageSection } from '~/utils/ui';
 
 export interface Props {
   entry: CollectionEntry<'games'>;
@@ -43,50 +44,40 @@ const jsonLd = softwareNode({
 ---
 
 <Layout metadata={metadata} locales={availableLocales} jsonLd={jsonLd}>
-  <section class="px-4 py-16 sm:px-6 mx-auto lg:px-8 lg:py-20 lg:max-w-6xl">
-    <div class="lg:flex lg:gap-10 lg:max-w-none max-w-4xl mx-auto">
-      <article class="lg:max-w-4xl lg:min-w-0 lg:flex-1">
-        <div class="flex items-center gap-4 mb-6">
-          {
-            entry.data.thumbnail ? (
-              <Image
-                src={entry.data.thumbnail}
-                alt={`${entry.data.title} ${t('games.thumbnailAlt')}`}
-                width={96}
-                height={96}
-                densities={[1, 2, 3]}
-                layout="fixed"
-                class="rounded-[22%] shadow-md"
-              />
-            ) : (
-              <Icon name="tabler:device-gamepad-2" class="w-12 h-12 text-primary" />
-            )
-          }
-          <h1 class="font-bold font-heading text-2xl md:text-3xl leading-tighter tracking-tighter">
-            {entry.data.title}
-          </h1>
-        </div>
-
-        <div class="aspect-video w-full border border-gray-200 dark:border-slate-600 rounded-lg overflow-hidden">
-          <iframe
-            src={entry.data.playPath}
-            class="w-full h-full"
-            title={entry.data.title}
-            loading="lazy"
-            allow="accelerometer; gyroscope; fullscreen"></iframe>
-        </div>
-        <div class="mb-8 mt-2 text-right">
-          <a
-            href={entry.data.playPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-muted hover:text-primary text-sm hover:underline"
-          >
-            <Icon name="tabler:external-link" class="w-4 h-4 inline-block -mt-0.5" />
+  <section class={pageSection}>
+    <!-- Lead card beside the game itself on wide screens, above it on narrow ones. -->
+    <div class="grid gap-3 md:gap-4 lg:grid-cols-3">
+      <EntryIntro
+        title={entry.data.title}
+        kind={t('home.kind.webGame')}
+        image={entry.data.thumbnail}
+        imageAlt={`${entry.data.title} ${t('games.thumbnailAlt')}`}
+        icon="tabler:device-gamepad-2"
+        class="md:flex-row lg:flex-col"
+      >
+        <p class={`mt-3 ${navyBody}`}>{entry.data.teaser}</p>
+        <div class="mt-5 flex flex-wrap gap-2 lg:mt-auto lg:pt-6">
+          <a href={entry.data.playPath} target="_blank" rel="noopener noreferrer" class={goldButton}>
+            <Icon name="tabler:external-link" class="h-4 w-4" />
             {t('games.openInNewTab')}
           </a>
         </div>
+      </EntryIntro>
 
+      <div
+        class="aspect-video w-full overflow-hidden rounded-3xl border border-stone-200 bg-stone-100 lg:col-span-2 dark:border-white/10 dark:bg-white/[0.04]"
+      >
+        <iframe
+          src={entry.data.playPath}
+          class="h-full w-full"
+          title={entry.data.title}
+          loading="lazy"
+          allow="accelerometer; gyroscope; fullscreen"></iframe>
+      </div>
+    </div>
+
+    <div class="mt-8 md:mt-12 lg:flex lg:gap-10">
+      <article class="min-w-0 md:px-6 lg:flex-1">
         {
           entry.data.showToc && (
             <div class="lg:hidden mb-8">
@@ -96,14 +87,14 @@ const jsonLd = softwareNode({
         }
 
         <div
-          class="prose dark:prose-invert max-w-none prose-headings:scroll-mt-[calc(var(--header-h)+1rem)] prose-a:text-primary"
+          class="prose dark:prose-invert max-w-3xl prose-headings:scroll-mt-[calc(var(--header-h)+1rem)] prose-a:text-primary"
         >
           <Content />
         </div>
 
         {
           entry.data.showComments && (
-            <div id="comments" class="mt-10 scroll-mt-[calc(var(--header-h)+1rem)]">
+            <div id="comments" class="mt-10 max-w-3xl scroll-mt-[calc(var(--header-h)+1rem)]">
               <Giscus />
             </div>
           )

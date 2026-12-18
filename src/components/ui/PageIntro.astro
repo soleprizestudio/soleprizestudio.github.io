@@ -1,0 +1,28 @@
+---
+import mark from '~/assets/favicons/favicon.svg';
+import { navyCard } from '~/utils/ui';
+
+export interface Props {
+  /** Small gold line above the heading (usually the page name). */
+  label?: string;
+  title: string;
+  class?: string;
+}
+
+const { label, title, class: className = '' } = Astro.props;
+---
+
+<!-- The navy lead card each page opens with, matching the home intro card. -->
+<div class:list={[navyCard, 'flex flex-col', className]}>
+  <img
+    src={mark.src}
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-4 right-4 h-28 w-28 opacity-[0.08] md:bottom-6 md:right-6 md:h-36 md:w-36"
+  />
+  {label && <p class="relative text-sm font-semibold tracking-wide text-[#E0B25A]">{label}</p>}
+  <h1 class="relative mt-3 text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">{title}</h1>
+  <div class="relative flex flex-1 flex-col">
+    <slot />
+  </div>
+</div>

@@ -38,7 +38,7 @@ const copyLabels = { idle: t('toc.copy'), done: t('toc.copied') };
       ]}
     >
       {variant === 'mobile' ? (
-        <details class="rounded-lg border border-gray-200 dark:border-slate-700 px-4 py-3">
+        <details class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]">
           <summary class="cursor-pointer font-medium">{t('toc.title')}</summary>
           <nav class="mt-3">
             {items.length > 0 ? (
@@ -55,7 +55,7 @@ const copyLabels = { idle: t('toc.copy'), done: t('toc.copied') };
               <p class="text-muted">{t('toc.empty')}</p>
             )}
           </nav>
-          <div class="mt-4 flex flex-col gap-2 border-t dark:border-slate-700 pt-3">
+          <div class="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-3 dark:border-white/10">
             {actions.map(({ action, icon, text }) => (
               <button
                 type="button"
@@ -80,7 +80,7 @@ const copyLabels = { idle: t('toc.copy'), done: t('toc.copied') };
             <>
               <p class="font-medium mb-3">{t('toc.title')}</p>
               <nav>
-                <ul class="space-y-2 border-l dark:border-slate-700">
+                <ul class="space-y-2 border-l border-stone-200 dark:border-white/10">
                   {items.map((h) => (
                     <li class:list={[h.depth === 3 && 'ml-4']}>
                       <a
@@ -95,7 +95,12 @@ const copyLabels = { idle: t('toc.copy'), done: t('toc.copied') };
               </nav>
             </>
           )}
-          <div class:list={['flex flex-col gap-3', { 'mt-6 border-t dark:border-slate-700 pt-4': items.length > 0 }]}>
+          <div
+            class:list={[
+              'flex flex-col gap-3',
+              { 'mt-6 border-t border-stone-200 pt-4 dark:border-white/10': items.length > 0 },
+            ]}
+          >
             {actions.map(({ action, icon, text }) => (
               <button
                 type="button"

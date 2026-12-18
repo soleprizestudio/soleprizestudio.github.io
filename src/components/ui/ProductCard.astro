@@ -1,0 +1,80 @@
+---
+import { Icon } from 'astro-icon/components';
+import Image from '~/components/common/Image.astro';
+import { goldButton, linkCard, stretchedLink } from '~/utils/ui';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Square icon or thumbnail, shown with rounded app-icon corners. */
+  image?: string;
+  /** Tabler icon shown when there's no image. */
+  icon?: string;
+  href: string;
+  kind: string;
+  detailText: string;
+  action?: { text: string; href: string; external: boolean };
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  image,
+  icon = 'tabler:apps',
+  href,
+  kind,
+  detailText,
+  action,
+  class: className = '',
+} = Astro.props;
+---
+
+<!-- A game or app on its list page. The whole card opens the detail page. -->
+<article class:list={[linkCard, 'flex flex-col', className]}>
+  <Icon
+    name="tabler:arrow-up-right"
+    class="absolute right-5 top-5 h-5 w-5 text-muted md:right-6 md:top-6"
+    aria-hidden="true"
+  />
+  <div class="flex items-center gap-4 pr-6">
+    {
+      image ? (
+        <Image
+          src={image}
+          alt=""
+          width={72}
+          height={72}
+          densities={[1, 2, 3]}
+          layout="fixed"
+          class="h-[72px] w-[72px] shrink-0 rounded-[22%] shadow-sm"
+        />
+      ) : (
+        <span class="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[22%] bg-primary/15 text-primary">
+          <Icon name={icon} class="h-9 w-9" />
+        </span>
+      )
+    }
+    <div class="min-w-0">
+      <p class="text-xs font-medium text-muted">{kind}</p>
+      <h2 class="mt-0.5 text-xl font-bold leading-snug">
+        <a href={href} class={stretchedLink}>{title}</a>
+      </h2>
+    </div>
+  </div>
+  <p class="mt-4 text-[0.9375rem] leading-relaxed text-muted">{description}</p>
+  <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 md:mt-auto md:pt-5">
+    {
+      action && (
+        <a href={action.href} {...(action.external ? { target: '_blank', rel: 'noopener' } : {})} class={goldButton}>
+          <Icon name={action.external ? 'tabler:brand-apple' : 'tabler:player-play'} class="h-4 w-4" />
+          {action.text}
+        </a>
+      )
+    }
+    <span class="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">
+      {detailText}
+      <Icon name="tabler:arrow-right" class="h-4 w-4" />
+    </span>
+  </div>
+</article>

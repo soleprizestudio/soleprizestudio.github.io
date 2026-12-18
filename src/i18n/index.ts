@@ -109,6 +109,7 @@ const ui = {
     'contact.intro': '이런 연락을 기다립니다.',
     'contact.replyNote': '혼자 주말에 작업하고 있어서 답장이 늦을 수 있습니다. 확인하는 대로 답장드리겠습니다.',
     'contact.subject': 'SolePrize Studio 웹사이트 문의',
+    'contact.send': '보내기',
 
     'notFound.title': '페이지를 찾을 수 없어요',
     'notFound.body': '주소가 바뀌었거나 삭제된 페이지일 수 있습니다.',
@@ -131,6 +132,10 @@ const ui = {
     'blog.newer': '최신 게시물',
     'blog.older': '이전 게시물',
     'blog.backToList': '블로그 목록으로',
+    'blog.all': '전체',
+    'blog.searchPlaceholder': '글 검색',
+    'blog.searchEmpty': '검색 결과가 없어요.',
+    'blog.share': '공유',
 
     'lang.switchTo': 'English로 보기',
   },
@@ -194,6 +199,7 @@ const ui = {
     'contact.replyNote':
       "I work on this alone, on weekends, so replies can take a while. I'll answer once I've read your message.",
     'contact.subject': 'SolePrize Studio website enquiry',
+    'contact.send': 'Send',
 
     'notFound.title': 'Page not found',
     'notFound.body': 'The address may have changed, or the page may have been removed.',
@@ -216,6 +222,10 @@ const ui = {
     'blog.newer': 'Newer posts',
     'blog.older': 'Older posts',
     'blog.backToList': 'Back to the blog',
+    'blog.all': 'All',
+    'blog.searchPlaceholder': 'Search posts',
+    'blog.searchEmpty': 'No posts match.',
+    'blog.share': 'Share',
 
     'lang.switchTo': '한국어로 보기',
   },

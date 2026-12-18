@@ -2,7 +2,6 @@
 import type { ImageMetadata } from 'astro';
 import { Icon } from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
-import PostTags from '~/components/blog/Tags.astro';
 import ViewCounter from '~/components/common/ViewCounter.astro';
 
 import { APP_BLOG } from 'astrowind:config';
@@ -12,6 +11,8 @@ import { getPermalink } from '~/utils/permalinks';
 import { findImage } from '~/utils/images';
 import { getFormattedDate } from '~/utils/utils';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
+import { mediaCard, stretchedLink } from '~/utils/ui';
+import mark from '~/assets/favicons/favicon.svg';
 
 export interface Props {
   post: Post;
@@ -25,100 +26,70 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
 
-<article
-  class={`max-w-md mx-auto md:max-w-none grid gap-6 md:gap-8 rounded-lg shadow-[0_4px_30px_rgba(0,0,0,0.1)] border border-[#ffffff29] bg-white dark:bg-slate-900 p-6 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade ${image ? 'md:grid-cols-2' : ''}`}
->
+<!-- A post as a card: thumbnail on top, the whole card opens the post. -->
+<article class={`${mediaCard} flex h-full flex-col`}>
   {
-    image &&
-      (link ? (
-        <a class="relative block group" href={link ?? 'javascript:void(0)'}>
-          <div class="relative h-0 pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
-            {image && (
-              <Image
-                src={image}
-                class="absolute inset-0 object-cover w-full h-full mb-6 rounded shadow-lg bg-gray-400 dark:bg-slate-700"
-                widths={[400, 900]}
-                width={900}
-                height={506}
-                sizes="(max-width: 900px) 400px, 900px"
-                alt={post.title}
-                format="webp"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-          </div>
-        </a>
-      ) : (
-        <div class="relative h-0 pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
-          {image && (
-            <Image
-              src={image}
-              class="absolute inset-0 object-cover w-full h-full mb-6 rounded shadow-lg bg-gray-400 dark:bg-slate-700"
-              widths={[400, 900]}
-              width={900}
-              height={506}
-              sizes="(max-width: 900px) 400px, 900px"
-              alt={post.title}
-              format="webp"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-        </div>
-      ))
-  }
-  <div class="mt-2">
-    <header>
-      <div class="mb-1 flex justify-between items-center gap-2">
-        <span class="text-sm min-w-0">
-          <Icon name="tabler:clock" class="w-3.5 h-3.5 inline-block -mt-0.5 dark:text-gray-400" />
-          <time datetime={String(post.publishDate)} class="inline-block"
-            >{getFormattedDate(post.publishDate, locale)}</time
-          >
-        </span>
-        {link && <ViewCounter path={link} readOnly />}
+    image ? (
+      <div class="aspect-video overflow-hidden bg-stone-200 dark:bg-white/5">
+        <Image
+          src={image}
+          class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+          widths={[400, 900]}
+          width={900}
+          height={506}
+          sizes="(max-width: 640px) 100vw, 400px"
+          alt=""
+          format="webp"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
-      {
-        post.category && (
-          <a
-            href={getPermalink(post.category.slug, 'category')}
-            class="inline-block mb-2 rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-semibold hover:bg-primary/20 transition"
-          >
-            <Icon name="tabler:folder" class="w-3 h-3 inline-block -mt-0.5 mr-0.5" />
-            {post.category.title}
-          </a>
-        )
-      }
-      <h2 class="text-xl sm:text-2xl font-bold leading-tight mb-2 font-heading dark:text-slate-300">
-        {
-          post.draft && (
-            <span class="inline-block align-middle mr-2 px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-              {t('blog.draft')}
-            </span>
-          )
-        }
-        {
-          link ? (
-            <a class="inline-block hover:text-primary transition ease-in duration-200" href={link}>
-              {post.title}
-            </a>
-          ) : (
-            post.title
-          )
-        }
-      </h2>
-    </header>
-
-    {post.excerpt && <p class="flex-grow text-muted dark:text-slate-400 text-lg">{post.excerpt}</p>}
+    ) : (
+      // Older posts have no thumbnail; a plain navy panel keeps the cards in step.
+      <div class="flex aspect-video items-center justify-center bg-[rgb(31_46_70)] dark:bg-[#0e1738]">
+        <img
+          src={mark.src}
+          alt=""
+          aria-hidden="true"
+          class="h-16 w-16 opacity-25 transition duration-300 group-hover:scale-110"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-5 md:p-6">
     {
-      post.tags && Array.isArray(post.tags) ? (
-        <footer class="mt-5">
-          <PostTags tags={post.tags} />
-        </footer>
-      ) : (
-        <Fragment />
+      post.category && (
+        <a
+          href={getPermalink(post.category.slug, 'category')}
+          class="relative z-10 mb-2 inline-flex items-center gap-1 self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary transition hover:bg-primary/20"
+        >
+          <Icon name="tabler:folder" class="h-3 w-3" />
+          {post.category.title}
+        </a>
       )
     }
+    <h2 class="text-lg font-bold leading-snug md:text-xl">
+      {
+        post.draft && (
+          <span class="mr-2 inline-block rounded bg-amber-100 px-2 py-0.5 align-middle text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+            {t('blog.draft')}
+          </span>
+        )
+      }
+      {
+        link ? (
+          <a href={link} class={stretchedLink}>
+            {post.title}
+          </a>
+        ) : (
+          post.title
+        )
+      }
+    </h2>
+    {post.excerpt && <p class="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted">{post.excerpt}</p>}
+    <div class="mt-4 flex items-center justify-between gap-2 pt-1 text-sm text-muted md:mt-auto md:pt-4">
+      <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate, locale)}</time>
+      {link && <ViewCounter path={link} readOnly />}
+    </div>
   </div>
 </article>

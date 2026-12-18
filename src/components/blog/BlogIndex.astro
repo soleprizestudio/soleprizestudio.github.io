@@ -1,0 +1,55 @@
+---
+import BlogList from '~/components/blog/List.astro';
+import BlogToolbar from '~/components/blog/BlogToolbar.astro';
+import Pagination from '~/components/blog/Pagination.astro';
+import PageIntro from '~/components/ui/PageIntro.astro';
+import { getLocaleFromUrl, useTranslations } from '~/i18n';
+import { navyBody, pageSection, plainCard } from '~/utils/ui';
+import type { Post, Taxonomy } from '~/types';
+
+export interface Props {
+  label: string;
+  title: string;
+  description?: string;
+  posts: Post[];
+  prevUrl?: string;
+  nextUrl?: string;
+  /** Search box and category pills. Omit to leave the sidebar with just the lead card. */
+  categories?: Taxonomy[];
+  activeCategorySlug?: string;
+}
+
+const { label, title, description, posts, prevUrl, nextUrl, categories, activeCategorySlug } = Astro.props;
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+---
+
+<!-- Blog list, category and tag pages: lead card and tools on the left (sticky on wide screens), posts on the right. -->
+<section class={pageSection}>
+  <div class="grid gap-3 md:gap-4 lg:grid-cols-3 lg:items-start">
+    <div class="flex flex-col gap-3 md:gap-4 lg:sticky lg:top-[calc(var(--header-h)+0.5rem)]">
+      <PageIntro label={label} title={title}>
+        {description && <p class={`mt-4 ${navyBody}`}>{description}</p>}
+      </PageIntro>
+      {
+        categories && (
+          <div class={plainCard}>
+            <BlogToolbar categories={categories} activeCategorySlug={activeCategorySlug} />
+          </div>
+        )
+      }
+    </div>
+
+    <div class="lg:col-span-2">
+      {posts.length === 0 && <p class={`${plainCard} text-muted`}>{t('blog.empty')}</p>}
+      {
+        categories && (
+          <p id="blog-search-empty" class={`${plainCard} mb-3 hidden text-muted md:mb-4`}>
+            {t('blog.searchEmpty')}
+          </p>
+        )
+      }
+      <BlogList posts={posts} />
+      <Pagination prevUrl={prevUrl} nextUrl={nextUrl} />
+    </div>
+  </div>
+</section>

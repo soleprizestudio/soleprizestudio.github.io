@@ -5,13 +5,14 @@ export interface Props {
   text: string;
   url: string | URL;
   class?: string;
+  label?: string;
 }
 
-const { text, url, class: className = 'inline-block' } = Astro.props;
+const { text, url, class: className = 'inline-block', label = 'Share' } = Astro.props;
 ---
 
 <div class={className}>
-  <span class="align-super font-bold text-slate-500 dark:text-slate-400">Share:</span>
+  <span class="align-super font-bold text-slate-500 dark:text-slate-400">{label}</span>
   <button
     class="ml-2 rtl:ml-0 rtl:mr-2"
     title="Twitter Share"

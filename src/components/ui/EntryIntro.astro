@@ -1,0 +1,51 @@
+---
+import { Icon } from 'astro-icon/components';
+import Image from '~/components/common/Image.astro';
+import mark from '~/assets/favicons/favicon.svg';
+import { navyCard } from '~/utils/ui';
+
+export interface Props {
+  title: string;
+  /** Small gold line above the title, e.g. "웹 게임". */
+  kind: string;
+  image?: string;
+  imageAlt?: string;
+  /** Tabler icon shown when there's no image. */
+  icon?: string;
+  class?: string;
+}
+
+const { title, kind, image, imageAlt = '', icon = 'tabler:apps', class: className = '' } = Astro.props;
+---
+
+<!-- Lead card on a game or app page: icon, name, one-line pitch, and the main actions (slot). -->
+<div class:list={[navyCard, 'flex flex-col gap-5', className]}>
+  <img
+    src={mark.src}
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-4 right-4 h-28 w-28 opacity-[0.08] md:bottom-6 md:right-6 md:h-36 md:w-36"
+  />
+  {
+    image ? (
+      <Image
+        src={image}
+        alt={imageAlt}
+        width={96}
+        height={96}
+        densities={[1, 2, 3]}
+        layout="fixed"
+        class="relative h-20 w-20 shrink-0 rounded-[22%] shadow-lg md:h-24 md:w-24"
+      />
+    ) : (
+      <span class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-[22%] bg-white/10 text-[#E0B25A] md:h-24 md:w-24">
+        <Icon name={icon} class="h-10 w-10" />
+      </span>
+    )
+  }
+  <div class="relative flex min-w-0 flex-1 flex-col">
+    <p class="text-sm font-semibold tracking-wide text-[#E0B25A]">{kind}</p>
+    <h1 class="mt-1 text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">{title}</h1>
+    <slot />
+  </div>
+</div>
