@@ -1,6 +1,7 @@
 ---
 title: Board Game Dice
 teaser: 3D dice that actually roll. Catan, Yahtzee, Las Vegas, D&D and more — pick a game and the right dice are ready.
+summary: "Pick a board game and roll its dice in the browser"
 playPath: https://soleprizestudio.github.io/board-game-dice/
 thumbnail: ~/assets/images/board-game-dice-icon.png
 draft: false

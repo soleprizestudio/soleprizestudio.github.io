@@ -78,7 +78,9 @@ const jsonLd = softwareNode({
           )
         }
 
-        <div class="prose dark:prose-invert max-w-none prose-headings:scroll-mt-[105px] prose-a:text-primary">
+        <div
+          class="prose dark:prose-invert max-w-none prose-headings:scroll-mt-[calc(var(--header-h)+1rem)] prose-a:text-primary"
+        >
           <Content />
         </div>
 
@@ -119,7 +121,7 @@ const jsonLd = softwareNode({
 
         {
           entry.data.showComments && (
-            <div id="comments" class="mt-10 scroll-mt-[105px]">
+            <div id="comments" class="mt-10 scroll-mt-[calc(var(--header-h)+1rem)]">
               <Giscus />
             </div>
           )

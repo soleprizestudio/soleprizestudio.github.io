@@ -1,6 +1,7 @@
 ---
 title: 로또 1판
 description: 이번 주 로또 1등 당첨 판매점, 지도에서 바로 찾는 앱입니다.
+summary: "이번 주 1등 판매점을 지도로"
 icon: tabler:map-pin
 iconImage: ~/assets/images/lotto-1pan-icon.png
 storeUrl: 'https://apps.apple.com/kr/app/%EB%A1%9C%EB%98%90-1%ED%8C%90/id6791630499'

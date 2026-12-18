@@ -81,7 +81,7 @@
 
 #header.expanded nav {
   position: fixed;
-  top: 70px;
+  top: var(--header-h);
   left: 0;
   right: 0;
   bottom: 70px !important;
@@ -114,4 +114,11 @@
 
 .dd *:first-child {
   margin-top: 0;
+}
+
+/* Height of the sticky header: an h-12 row plus py-2. Anchor targets, the
+   sticky table of contents, the expanded mobile menu and the hero sections
+   that slide under the header all offset by this one value. */
+:root {
+  --header-h: 4rem;
 }

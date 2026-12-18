@@ -1,6 +1,7 @@
 ---
 title: Physics Lotto
 description: Physics Lotto is a 3D lottery number machine driven by real physics — air-mixed, drawn one ball at a time through the gate.
+summary: "A 3D lottery machine that mixes the balls with air"
 iconImage: ~/assets/images/physics-lotto-icon.png
 liveUrl: /physics-lotto/
 appCategory: EntertainmentApplication

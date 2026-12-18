@@ -1,6 +1,7 @@
 ---
 title: Lotto 1pan
 description: Find this week's first-prize Korean lottery retailers on a map, quickly and easily.
+summary: "This week's first-prize stores, on a map"
 icon: tabler:map-pin
 iconImage: ~/assets/images/lotto-1pan-icon.png
 storeUrl: 'https://apps.apple.com/kr/app/%EB%A1%9C%EB%98%90-1%ED%8C%90/id6791630499'

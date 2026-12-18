@@ -107,6 +107,9 @@ const gamesCollection = defineCollection({
     title: z.string(),
     teaser: z.string(),
     playPath: z.string(),
+    // A few words for the home page card. The teaser/description is written
+    // for the listing and detail pages and runs too long for a bento tile.
+    summary: z.string().optional(),
     thumbnail: z.string().optional(),
     draft: z.boolean().optional().default(false),
 
@@ -120,6 +123,9 @@ const appsCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    // A few words for the home page card. The teaser/description is written
+    // for the listing and detail pages and runs too long for a bento tile.
+    summary: z.string().optional(),
     icon: z.string().optional(),
     iconImage: z.string().optional(),
     // Where the app itself runs, for apps playable in the browser. Games carry

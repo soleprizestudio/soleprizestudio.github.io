@@ -1,6 +1,7 @@
 ---
 title: 보드게임 주사위
 teaser: 진짜처럼 구르는 3D 주사위. 카탄, 야추, 라스베가스부터 D&D까지 게임만 고르면 주사위가 준비됩니다.
+summary: "게임 이름만 고르면 굴러가는 웹 주사위"
 playPath: https://soleprizestudio.github.io/board-game-dice/
 thumbnail: ~/assets/images/board-game-dice-icon.png
 draft: false

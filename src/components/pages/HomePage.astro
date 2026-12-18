@@ -1,11 +1,14 @@
 ---
+import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
-import Hero from '~/components/widgets/Hero.astro';
-import Features2 from '~/components/widgets/Features2.astro';
-import CallToAction from '~/components/widgets/CallToAction.astro';
+import Image from '~/components/common/Image.astro';
+import mark from '~/assets/favicons/favicon.svg';
 import { getLocaleFromUrl, localePath, useTranslations } from '~/i18n';
 import { siteNodes } from '~/utils/schema';
-import { getBlogLocales } from '~/utils/blog';
+import { fetchPostsFor, getBlogLocales } from '~/utils/blog';
+import { getLocalizedEntries, entryPath } from '~/utils/localizedContent';
+import { getFormattedDate } from '~/utils/utils';
+import { getPermalink } from '~/utils/permalinks';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -19,61 +22,217 @@ const metadata = {
 
 const jsonLd = siteNodes(t('home.subtitle'));
 
-// What the studio publishes. The blog card follows the nav: it only shows in
-// a language that has published posts.
+// Everything the studio has shipped, as one list of tiles. Things that run
+// in the browser come first: a visitor can try them with one tap.
+const games = await getLocalizedEntries('games', locale);
+const apps = await getLocalizedEntries('apps', locale);
+
+interface Product {
+  title: string;
+  summary: string;
+  image?: string;
+  href: string;
+  kind: string;
+  action?: { text: string; href: string; external: boolean };
+}
+
+const products: Product[] = [
+  ...games.map((game) => ({
+    title: game.data.title,
+    summary: game.data.summary || game.data.teaser,
+    image: game.data.thumbnail,
+    href: entryPath('games', game),
+    kind: t('home.kind.webGame'),
+    action: { text: t('home.tryNow'), href: game.data.playPath, external: false },
+  })),
+  ...apps.map((app) => ({
+    title: app.data.title,
+    summary: app.data.summary || app.data.description,
+    image: app.data.iconImage,
+    href: entryPath('apps', app),
+    kind: app.data.storeUrl ? t('home.kind.iosApp') : t('home.kind.webApp'),
+    action: app.data.storeUrl
+      ? { text: 'App Store', href: app.data.storeUrl, external: true }
+      : app.data.liveUrl
+        ? { text: t('home.tryNow'), href: app.data.liveUrl, external: false }
+        : undefined,
+  })),
+].sort((a, b) => Number(a.action?.external ?? true) - Number(b.action?.external ?? true));
+
+// Drafts show up in `astro dev` for previewing, but they're not published,
+// so they don't count here.
 const hasBlog = (await getBlogLocales()).includes(locale);
-const sections = [
-  {
-    title: t('nav.games'),
-    description: t('home.games.desc'),
-    icon: 'tabler:device-gamepad-2',
-    callToAction: { text: t('home.seeGames'), href: lp('/games') },
-  },
-  {
-    title: t('nav.apps'),
-    description: t('home.apps.desc'),
-    icon: 'tabler:apps',
-    callToAction: { text: t('home.seeApps'), href: lp('/apps') },
-  },
-  ...(hasBlog
-    ? [
-        {
-          title: t('nav.blog'),
-          description: t('home.blog.desc'),
-          icon: 'tabler:notebook',
-          callToAction: { text: t('home.seeBlog'), href: lp('/posts') },
-        },
-      ]
-    : []),
+const posts = hasBlog ? (await fetchPostsFor(locale)).filter((post) => !post.draft) : [];
+const latestPosts = posts.slice(0, 3);
+
+// The post count only means something once there are a few; until then the
+// tile shows how many languages Physics Lotto speaks instead. 44 and 19 are
+// from the Physics Lotto page.
+const stats = [
+  { value: products.length, label: t('home.stats.made') },
+  posts.length >= 3
+    ? { value: posts.length, label: t('home.stats.posts') }
+    : { value: 19, label: t('home.stats.languages') },
+  { value: 44, label: t('home.stats.lotteries') },
 ];
+
+const card = 'relative rounded-3xl border p-5 md:p-6';
+// App tiles are rows on phones; a tighter padding keeps all of them on the first screen.
+const tileCard = 'relative rounded-3xl border p-4 md:p-6';
+const plainCard = `${card} border-stone-200 bg-stone-50 dark:border-white/10 dark:bg-white/[0.04]`;
+// Whole-card links: the title link stretches over the card, and any other
+// link inside sits above it (relative z-10).
+const lift = 'transition duration-200 hover:-translate-y-0.5 hover:shadow-lg has-[a:focus-visible]:ring-2';
 ---
 
 <Layout metadata={metadata} jsonLd={jsonLd}>
-  <Hero
-    actions={[
-      { variant: 'primary', text: t('home.viewGames'), href: lp('/games') },
-      { text: t('home.viewApps'), href: lp('/apps') },
-    ]}
-  >
-    <Fragment slot="title">SolePrize Studio</Fragment>
-    <Fragment slot="subtitle">{t('home.subtitle')}</Fragment>
-  </Hero>
+  <!-- break-keep: Korean wraps at spaces, never in the middle of a word ("개 / 발자"). -->
+  <section class="not-prose mx-auto max-w-7xl break-keep px-3 pb-16 pt-2 md:px-6 md:pt-4">
+    <div class="grid gap-3 md:grid-flow-dense md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+      <!-- Intro -->
+      <div
+        class={`${card} overflow-hidden border-transparent bg-[rgb(31_46_70)] text-white md:col-span-2 lg:row-span-2 dark:border-white/10 dark:bg-[#0e1738] flex flex-col`}
+      >
+        <img
+          src={mark.src}
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-10 -right-6 h-56 w-56 opacity-[0.08] md:h-80 md:w-80"
+        />
+        <p class="text-sm font-semibold tracking-wide text-[#E0B25A]">SolePrize Studio</p>
+        <h1 class="mt-3 max-w-2xl text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl lg:text-[2.75rem]">
+          {t('home.subtitle')}
+        </h1>
+        <p class="mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-white/75 md:text-base">
+          {t('home.intro.body')}
+        </p>
+        <div class="relative mt-5 flex flex-wrap items-center gap-2 lg:mt-auto lg:pt-6">
+          <a
+            href={lp('/about')}
+            class="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20"
+          >
+            {t('home.seeAbout')}
+            <Icon name="tabler:arrow-right" class="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
 
-  <Features2
-    title={t('home.whatIMake')}
-    tagline="Studio"
-    columns={sections.length}
-    classes={{ container: 'pt-0 md:pt-0 lg:pt-0' }}
-    items={sections}
-  />
+      <!-- What's been made -->
+      {
+        products.map((product) => (
+          <div
+            class={`${tileCard} border-stone-200 bg-stone-50 dark:border-white/10 dark:bg-white/[0.04] ${lift} flex gap-4 hover:border-primary/60 hover:shadow-primary/10 has-[a:focus-visible]:ring-primary md:flex-col md:gap-0`}
+          >
+            <Icon
+              name="tabler:arrow-up-right"
+              class="absolute right-4 top-4 h-5 w-5 text-muted md:right-6 md:top-6"
+              aria-hidden="true"
+            />
+            {product.image && (
+              <Image
+                src={product.image}
+                alt=""
+                width={56}
+                height={56}
+                densities={[1, 2, 3]}
+                layout="fixed"
+                class="h-14 w-14 shrink-0 rounded-[22%] shadow-sm"
+              />
+            )}
+            <div class="flex min-w-0 flex-1 flex-col pr-6 md:mt-4 md:pr-0">
+              <p class="text-xs font-medium text-muted">{product.kind}</p>
+              <h2 class="mt-0.5 text-lg font-bold leading-snug">
+                <a
+                  href={product.href}
+                  class="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
+                >
+                  {product.title}
+                </a>
+              </h2>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{product.summary}</p>
+              {product.action && (
+                <a
+                  href={product.action.href}
+                  {...(product.action.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  class="relative z-10 mt-2 inline-flex items-center gap-1 self-start rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold hover:border-primary hover:text-primary md:mt-auto dark:border-white/15 dark:bg-white/5"
+                >
+                  {product.action.external ? (
+                    <Icon name="tabler:brand-apple" class="h-3.5 w-3.5" />
+                  ) : (
+                    <Icon name="tabler:player-play" class="h-3.5 w-3.5" />
+                  )}
+                  {product.action.text}
+                </a>
+              )}
+            </div>
+          </div>
+        ))
+      }
 
-  <CallToAction
-    actions={[
-      { text: t('home.seeAbout'), href: lp('/about') },
-      { variant: 'primary', text: t('home.cta.action'), href: lp('/contact') },
-    ]}
-  >
-    <Fragment slot="title">{t('home.cta.title')}</Fragment>
-    <Fragment slot="subtitle">{t('home.cta.subtitle')}</Fragment>
-  </CallToAction>
+      <!-- Latest posts -->
+      {
+        latestPosts.length > 0 && (
+          <div class={`${plainCard} md:col-span-2 lg:col-span-3`}>
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-muted">{t('home.posts.label')}</h2>
+              <a
+                href={lp('/posts')}
+                class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+              >
+                {t('home.posts.all')}
+                <Icon name="tabler:arrow-right" class="h-4 w-4" />
+              </a>
+            </div>
+            <ul class="mt-2 divide-y divide-stone-200 dark:divide-white/10">
+              {latestPosts.map((post) => (
+                <li>
+                  <a
+                    href={getPermalink(post.permalink, 'post')}
+                    class="group flex flex-col gap-0.5 py-3 md:flex-row md:items-baseline md:justify-between md:gap-6"
+                  >
+                    <span class="font-medium leading-snug group-hover:text-primary md:truncate">{post.title}</span>
+                    <time datetime={post.publishDate.toISOString()} class="shrink-0 text-sm text-muted">
+                      {getFormattedDate(post.publishDate, locale)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <!-- Numbers -->
+      <div class={`${plainCard} flex flex-col justify-center`}>
+        <h2 class="text-sm font-semibold text-muted">{t('home.stats.label')}</h2>
+        <dl class="mt-3 grid grid-cols-3 gap-2">
+          {
+            stats.map((stat) => (
+              <div class="flex flex-col-reverse">
+                <dt class="mt-1 text-xs leading-snug text-muted">{stat.label}</dt>
+                <dd class="text-3xl font-bold tracking-tight text-primary">{stat.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <!-- Contact -->
+      <div
+        class={`${card} ${lift} flex flex-col border-transparent bg-primary text-[rgb(31_46_70)] hover:shadow-primary/30 has-[a:focus-visible]:ring-[rgb(31_46_70)] md:col-span-2 lg:col-span-1`}
+      >
+        <Icon name="tabler:message-circle" class="h-7 w-7" aria-hidden="true" />
+        <h2 class="mt-3 text-lg font-bold leading-snug">
+          <a href={lp('/contact')} class="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none">
+            {t('home.contact.title')}
+          </a>
+        </h2>
+        <p class="mt-1 text-sm leading-relaxed text-[rgb(31_46_70)]/80">{t('home.contact.body')}</p>
+        <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold md:mt-auto md:pt-3">
+          {t('home.cta.action')}
+          <Icon name="tabler:arrow-right" class="h-4 w-4" />
+        </span>
+      </div>
+    </div>
+  </section>
 </Layout>

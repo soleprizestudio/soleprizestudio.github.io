@@ -33,7 +33,8 @@ const copyLabels = { idle: t('toc.copy'), done: t('toc.copied') };
       class:list={[
         'not-prose text-sm',
         className,
-        variant === 'desktop' && 'sticky top-[105px] max-h-[calc(100vh-105px)] overflow-y-auto flex items-center',
+        variant === 'desktop' &&
+          'sticky top-[var(--header-h)] max-h-[calc(100vh-var(--header-h))] overflow-y-auto flex items-center',
       ]}
     >
       {variant === 'mobile' ? (
