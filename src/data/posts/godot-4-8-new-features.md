@@ -5,7 +5,7 @@ category: '개발 지식'
 tags:
   - Godot
   - 게임 엔진
-image: ''
+image: '~/assets/images/godot-4-8-thumbnail.jpg'
 publishDate: '2026.12.18'
 author: ''
 draft: true
@@ -94,3 +94,5 @@ Apple Vision Pro용 visionOS 앱을 네이티브로 만들 수 있게 됐고 XRE
 - [Godot 4.8 공식 릴리스 페이지](https://godotengine.org/releases/4.8/)
 - [Godot 4.8 마이그레이션 가이드](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 - [Godot 4.8 다운로드 (2026년 12월 10일 정식판)](https://godotengine.org/download/archive/4.8-stable/)
+
+_이 글은 AI의 도움을 받아 정리했고 내용은 [Godot 공식 문서](https://godotengine.org/releases/4.8/)로 확인했습니다._

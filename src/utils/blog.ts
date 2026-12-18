@@ -132,7 +132,9 @@ const load = async function (): Promise<Array<Post>> {
 
   const results = (await Promise.all(normalizedPosts))
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
-    .filter((post) => !post.draft);
+    // Drafts appear in `astro dev` so they can be read before publishing,
+    // and never in a build, so nothing unpublished reaches the live site.
+    .filter((post) => !post.draft || import.meta.env.DEV);
 
   return results;
 };
