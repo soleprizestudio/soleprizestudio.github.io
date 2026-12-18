@@ -8,7 +8,7 @@ tags:
 image: '~/assets/images/godot-4-8-thumbnail.jpg'
 publishDate: '2026.12.18'
 author: ''
-draft: true
+draft: false
 ---
 
 고도(Godot) 엔진 4.8이 2026년 12월 10일에 정식으로 나왔습니다. 이번 버전에는 눈에 띄는 대표 기능 하나보다는, 그동안 직접 만들어 쓰거나 플러그인을 찾아야 했던 것들이 엔진 안으로 많이 들어왔습니다.
