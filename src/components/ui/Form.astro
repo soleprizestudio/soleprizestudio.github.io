@@ -1,5 +1,6 @@
 ---
 import type { Form as Props } from '~/types';
+import { goldFill } from '~/utils/ui';
 
 const {
   inputs,
@@ -88,7 +89,7 @@ const {
       <div class="mt-6 grid">
         <button
           type="submit"
-          class="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-3 font-semibold text-[rgb(31_46_70)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          class={`inline-flex items-center justify-center gap-1.5 rounded-full ${goldFill} px-5 py-3 font-semibold text-[rgb(31_46_70)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
         >
           {button}
         </button>

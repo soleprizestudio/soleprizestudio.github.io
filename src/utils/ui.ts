@@ -15,8 +15,14 @@ export const plainCard = `${card} ${surface}`;
 /** Navy card - the page's lead card, like the home intro. */
 export const navyCard = `${card} overflow-hidden border-transparent bg-[rgb(31_46_70)] text-white dark:border-white/10 dark:bg-[#0e1738]`;
 
+/**
+ * Bright gold fill for cards and buttons. Lighter than the theme's primary
+ * gold, which stays as the text/link colour: as a large fill it read muddy.
+ */
+export const goldFill = 'bg-linear-to-br from-[#F6D68E] to-[#E8B95F]';
+
 /** Gold card - used for "get in touch". Text is navy. */
-export const goldCard = `${card} border-transparent bg-primary text-[rgb(31_46_70)]`;
+export const goldCard = `${card} border-transparent ${goldFill} text-[rgb(31_46_70)]`;
 
 /** Lift on hover for cards that are links as a whole. */
 export const lift = 'transition duration-200 hover:-translate-y-0.5 hover:shadow-lg has-[a:focus-visible]:ring-2';
@@ -36,8 +42,7 @@ export const pill =
   'relative z-10 inline-flex items-center gap-1 rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold hover:border-primary hover:text-primary dark:border-white/15 dark:bg-white/5';
 
 /** Filled gold button (the main action on a card). */
-export const goldButton =
-  'relative z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-[rgb(31_46_70)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+export const goldButton = `relative z-10 inline-flex items-center gap-1.5 rounded-full ${goldFill} px-4 py-2 text-sm font-semibold text-[rgb(31_46_70)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`;
 
 /** Outlined button on a navy card. */
 export const ghostButton =

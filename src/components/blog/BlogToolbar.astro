@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import { getPermalink } from '~/utils/permalinks';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
 import type { Taxonomy } from '~/types';
+import { goldFill } from '~/utils/ui';
 
 export interface Props {
   categories: Taxonomy[];
@@ -14,7 +15,7 @@ const t = useTranslations(getLocaleFromUrl(Astro.url));
 
 const pillClass = (isActive: boolean) =>
   isActive
-    ? 'border-primary bg-primary text-[rgb(31_46_70)]'
+    ? `border-[#E8B95F] ${goldFill} text-[rgb(31_46_70)]`
     : 'border-stone-200 bg-white text-muted hover:border-primary hover:text-primary dark:border-white/10 dark:bg-white/5 dark:text-slate-300';
 ---
 
