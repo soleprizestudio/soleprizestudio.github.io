@@ -1,24 +1,12 @@
 ---
-import mark from '~/assets/favicons/favicon.svg';
+import { SITE } from 'astrowind:config';
+import logo from '~/assets/images/logo-header.svg';
 ---
 
 <!--
-  One-line logo: the footprint mark plus a text wordmark. The old two-line
-  image logo was 88px tall and made the header 105px; this keeps it at the
-  shared --header-h height. The wordmark is real text, so it stays sharp at
-  any size and doubles as the home link's accessible name.
+  The studio logo, unchanged, with only its empty margin cropped
+  (logo-header.svg is logo.svg with a tighter viewBox). At 48px tall the
+  lettering is as big as it was in the old 88px-tall uncropped logo.
+  Between 768 and 1023px it steps down so the full nav still fits.
 -->
-<span class="flex items-center gap-1.5 sm:gap-2">
-  <img src={mark.src} width="32" height="32" alt="" class="h-8 w-8 shrink-0" />
-  <span
-    class="whitespace-nowrap text-sm sm:text-[0.9375rem] md:text-base tracking-[0.14em] sm:tracking-[0.16em] text-[#C4862F] leading-none"
-  >
-    <span class="font-bold">SOLE PRIZE</span>
-    <!--
-      The full name doesn't fit everywhere: below 360px the phone top bar also
-      holds KO/EN and the menu button, and from 768 to 1023px the full nav is
-      already showing (the English one runs longest).
-    -->
-    <span class="hidden font-normal min-[360px]:inline md:hidden lg:inline">STUDIO</span>
-  </span>
-</span>
+<img src={logo.src} alt={SITE?.name} width="178" height="48" class="h-11 w-auto md:h-10 lg:h-12" />
