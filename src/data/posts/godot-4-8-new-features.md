@@ -21,6 +21,11 @@ draft: true
 
 칼을 휘두를 때 남는 궤적이나 미사일 꼬리 같은 잔상 효과를 만드는 노드가 기본으로 들어왔습니다. 잔상이 남는 길이를 시간으로 정할지 거리로 정할지 고를 수 있습니다. 항상 카메라를 향하게 하는 빌보드 모드와 텍스처 좌표를 월드에 고정하는 옵션도 있습니다. 모양을 더 바꾸고 싶으면 직접 만든 공간 셰이더를 씌우면 됩니다.
 
+<figure>
+  <img src="/images/posts/godot-4-8/trail3d.webp" alt="Trail3D로 칼을 휘두를 때 궤적이 남는 모습" width="800" height="450" loading="lazy" />
+  <figcaption>Trail3D 노드 하나로 만든 칼 궤적입니다. 이 글의 그림은 모두 AI를 시켜서 Godot 4.8로 샘플 장면을 만들어 캡처했습니다.</figcaption>
+</figure>
+
 ### 테마에 효과음 넣기
 
 버튼을 누르거나 탭을 바꿀 때 나는 소리를 테마에서 지정할 수 있게 됐습니다. UI 노드마다 시그널을 연결해서 소리를 재생하던 코드가 필요 없어집니다. AudioStreamRandomizer를 넣으면 누를 때마다 소리가 조금씩 달라지게 할 수 있고 특정 노드만 테마를 덮어써서 다른 소리를 낼 수도 있습니다.
@@ -62,6 +67,11 @@ draft: true
 - 복수형 표기: SpinBox에 Plural Format이 생겨서 숫자에 따라 단어 형태가 바뀌는 언어도 처리할 수 있습니다.
 - 모바일 스크린 리더: 데스크톱에 먼저 들어왔던 AccessKit 기반 스크린 리더 지원이 Android와 iOS로 넓어졌습니다.
 
+<figure>
+  <img src="/images/posts/godot-4-8/label-autofit.webp" alt="의사 현지화로 문구가 길어질 때 자동 맞춤을 켠 칸과 끈 칸 비교" width="900" height="225" loading="lazy" />
+  <figcaption>의사 현지화로 문구 길이를 0%에서 60%까지 늘려봤습니다. 가운데 칸은 글자가 잘리고 자동 맞춤을 켠 오른쪽 칸은 글자 크기를 줄여 칸에 맞춥니다.</figcaption>
+</figure>
+
 ## 렌더링
 
 - Compatibility 렌더러에서도 데칼을 쓸 수 있습니다. 웹으로 내보내는 게임에서도 데칼이 된다는 뜻입니다. 대신 한 번에 쓸 수 있는 개수는 적습니다.
@@ -70,6 +80,11 @@ draft: true
 - LightmapGI에 Specular Intensity가 생겨서 방향성 라이트맵에서도 반사광을 표현합니다. 모든 렌더러에서 됩니다.
 - 모바일용 텍스처 압축에 ASTC 6x6 품질 옵션과 자동 품질 선택이 추가됐습니다.
 - 카메라 하나로 여러 층을 투영하는 기능이 실험적으로 들어왔습니다. 공식 페이지는 포털이나 거울, 원근·직교 전환 같은 쓰임을 예로 듭니다.
+
+<figure>
+  <img src="/images/posts/godot-4-8/contact-shadows.webp" alt="접촉 그림자를 끄고 켰을 때 물체 아래 그림자 비교" width="800" height="450" loading="lazy" />
+  <figcaption>같은 샘플 장면에서 접촉 그림자만 끄고 켰습니다. 차이가 잘 보이도록 그림자 맵 해상도를 일부러 낮춘 장면입니다.</figcaption>
+</figure>
 
 ## 물리와 애니메이션
 
@@ -95,4 +110,4 @@ Apple Vision Pro용 visionOS 앱을 네이티브로 만들 수 있게 됐고 XRE
 - [Godot 4.8 마이그레이션 가이드](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 - [Godot 4.8 다운로드 (2026년 12월 10일 정식판)](https://godotengine.org/download/archive/4.8-stable/)
 
-_이 글은 AI의 도움을 받아 정리했고 내용은 [Godot 공식 문서](https://godotengine.org/releases/4.8/)로 확인했습니다._
+_이 글은 AI의 도움을 받아 정리했고 내용은 [Godot 공식 문서](https://godotengine.org/releases/4.8/)로 확인했습니다. 본문 그림은 AI를 시켜서 Godot 4.8로 샘플을 만들어 캡처한 것입니다._
