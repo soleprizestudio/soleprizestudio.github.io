@@ -65,15 +65,11 @@ const hasBlog = (await getBlogLocales()).includes(locale);
 const posts = hasBlog ? (await fetchPostsFor(locale)).filter((post) => !post.draft) : [];
 const latestPosts = posts.slice(0, 3);
 
-// The post count only means something once there are a few; until then the
-// tile shows how many languages Physics Lotto speaks instead. 44 and 19 are
-// from the Physics Lotto page.
+// Numbers about the studio itself. App-specific figures (Physics Lotto's
+// 44 lotteries, its 19 languages) meant nothing out of context here.
 const stats = [
   { value: products.length, label: t('home.stats.made') },
-  posts.length >= 3
-    ? { value: posts.length, label: t('home.stats.posts') }
-    : { value: 19, label: t('home.stats.languages') },
-  { value: 44, label: t('home.stats.lotteries') },
+  { value: posts.length, label: t('home.stats.posts') },
 ];
 
 const card = 'relative rounded-3xl border p-5 md:p-6';
@@ -205,7 +201,7 @@ const lift = 'transition duration-200 hover:-translate-y-0.5 hover:shadow-lg has
       <!-- Numbers -->
       <div class={`${plainCard} flex flex-col justify-center`}>
         <h2 class="text-sm font-semibold text-muted">{t('home.stats.label')}</h2>
-        <dl class="mt-3 grid grid-cols-3 gap-2">
+        <dl class="mt-3 grid grid-cols-2 gap-2">
           {
             stats.map((stat) => (
               <div class="flex flex-col-reverse">
