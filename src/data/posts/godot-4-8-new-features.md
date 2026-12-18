@@ -19,7 +19,7 @@ draft: false
 
 ### Trail3D
 
-칼을 휘두를 때 남는 궤적이나 미사일 꼬리 같은 잔상 효과를 만드는 노드가 기본으로 들어왔습니다. 잔상이 남는 길이를 시간으로 정할지 거리로 정할지 고를 수 있습니다. 항상 카메라를 향하게 하는 빌보드 모드와 텍스처 좌표를 월드에 고정하는 옵션도 있습니다. 모양을 더 바꾸고 싶으면 직접 만든 공간 셰이더를 씌우면 됩니다.
+칼을 휘두를 때 남는 궤적이나 미사일 꼬리 같은 잔상 효과를 만드는 노드가 기본으로 들어왔습니다. 잔상이 남는 길이를 시간으로 정할지 거리로 정할지 고를 수 있습니다. 항상 카메라를 향하게 하는 빌보드 모드와 텍스처 좌표를 월드에 고정하는 옵션도 있습니다. 모양을 더 바꾸고 싶으면 직접 만든 Spatial Shader를 씌우면 됩니다.
 
 <figure>
   <img src="/images/posts/godot-4-8/trail3d.webp" alt="Trail3D로 칼을 휘두를 때 궤적이 남는 모습" width="800" height="450" loading="lazy" />
@@ -63,27 +63,27 @@ draft: false
 - Android SDK 관리자: Android SDK와 Java 설치·설정을 에디터 안에서 처리합니다. 처음 Android 내보내기를 설정할 때 가장 번거롭던 부분입니다.
 - AAR 내보내기: 프로젝트를 Android 라이브러리(AAR)로 내보내서 다른 Android 앱 안에 넣을 수 있습니다.
 - 글자 크기 자동 맞춤: Label과 RichTextLabel에 최소·최대 크기를 정해두면 칸에 맞게 글자 크기를 조절하는 옵션이 생겼습니다. 번역하면서 문장 길이가 달라지는 UI에 특히 쓸모가 있습니다.
-- 의사 현지화 미리보기: 에디터에서 문자열을 일부러 더 긴 가짜 문장으로 바꿔 보여줍니다. 번역이 빠진 곳이나 글자가 넘치는 곳을 미리 찾을 수 있습니다.
+- Pseudolocalization 미리보기: 에디터에서 문자열을 일부러 더 긴 가짜 문장으로 바꿔 보여줍니다. 번역이 빠진 곳이나 글자가 넘치는 곳을 미리 찾을 수 있습니다. 한국어 에디터의 프로젝트 설정에는 '의사 현지화'라는 이름으로 나옵니다.
 - 복수형 표기: SpinBox에 Plural Format이 생겨서 숫자에 따라 단어 형태가 바뀌는 언어도 처리할 수 있습니다.
 - 모바일 스크린 리더: 데스크톱에 먼저 들어왔던 AccessKit 기반 스크린 리더 지원이 Android와 iOS로 넓어졌습니다.
 
 <figure>
-  <img src="/images/posts/godot-4-8/label-autofit.webp" alt="의사 현지화로 문구가 길어질 때 자동 맞춤을 켠 칸과 끈 칸 비교" width="900" height="225" loading="lazy" />
-  <figcaption>의사 현지화로 문구 길이를 0%에서 60%까지 늘려봤습니다. 가운데 칸은 글자가 잘리고 자동 맞춤을 켠 오른쪽 칸은 글자 크기를 줄여 칸에 맞춥니다.</figcaption>
+  <img src="/images/posts/godot-4-8/label-autofit.webp" alt="Pseudolocalization으로 문구가 길어질 때 자동 맞춤을 켠 칸과 끈 칸 비교" width="900" height="225" loading="lazy" />
+  <figcaption>Pseudolocalization으로 문구 길이를 0%에서 60%까지 늘려봤습니다. 가운데 칸은 글자가 잘리고 자동 맞춤을 켠 오른쪽 칸은 글자 크기를 줄여 칸에 맞춥니다.</figcaption>
 </figure>
 
 ## 렌더링
 
 - Compatibility 렌더러에서도 데칼을 쓸 수 있습니다. 웹으로 내보내는 게임에서도 데칼이 된다는 뜻입니다. 대신 한 번에 쓸 수 있는 개수는 적습니다.
-- 방향광에 화면 공간 접촉 그림자가 추가됐습니다.
+- Directional Light에 Screen Space Contact Shadow가 추가됐습니다.
 - Forward+에서 여러 번 반사되는 앰비언트 오클루전이 새 프로젝트에 기본으로 켜집니다. 기존 프로젝트는 **Rendering > Lights and Shadows > Multi Bounce Occlusion > Enabled**에서 켤 수 있습니다.
 - LightmapGI에 Specular Intensity가 생겨서 방향성 라이트맵에서도 반사광을 표현합니다. 모든 렌더러에서 됩니다.
 - 모바일용 텍스처 압축에 ASTC 6x6 품질 옵션과 자동 품질 선택이 추가됐습니다.
 - 카메라 하나로 여러 층을 투영하는 기능이 실험적으로 들어왔습니다. 공식 페이지는 포털이나 거울, 원근·직교 전환 같은 쓰임을 예로 듭니다.
 
 <figure>
-  <img src="/images/posts/godot-4-8/contact-shadows.webp" alt="접촉 그림자를 끄고 켰을 때 물체 아래 그림자 비교" width="800" height="450" loading="lazy" />
-  <figcaption>같은 샘플 장면에서 접촉 그림자만 끄고 켰습니다. 차이가 잘 보이도록 그림자 맵 해상도를 일부러 낮춘 장면입니다.</figcaption>
+  <img src="/images/posts/godot-4-8/contact-shadows.webp" alt="Contact Shadow를 끄고 켰을 때 물체 아래 그림자 비교" width="800" height="450" loading="lazy" />
+  <figcaption>같은 샘플 장면에서 Contact Shadow만 끄고 켰습니다. 차이가 잘 보이도록 그림자 맵 해상도를 일부러 낮춘 장면입니다.</figcaption>
 </figure>
 
 ## 물리와 애니메이션
