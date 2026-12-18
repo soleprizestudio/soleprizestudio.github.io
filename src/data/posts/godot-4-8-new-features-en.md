@@ -4,7 +4,7 @@ excerpt: 'Godot 4.8 came out on December 10, 2026. Here are the new features mos
 image: '~/assets/images/godot-4-8-thumbnail-en.jpg'
 publishDate: '2026.12.18'
 author: ''
-draft: true
+draft: false
 lang: en
 translationKey: godot-4-8-new-features
 ---
