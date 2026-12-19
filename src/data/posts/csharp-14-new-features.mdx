@@ -84,7 +84,20 @@ public class Player
 
 ## 2. null 조건부 할당
 
-`?.`는 원래 값을 읽을 때만 쓸 수 있었습니다. null일 수 있는 객체에 값을 넣으려면 `if`로 먼저 확인해야 했습니다. C# 14부터는 대입문 왼쪽에도 `?.`를 쓸 수 있습니다.
+`?.`(null 조건부 연산자)는 C# 6부터 있던 문법입니다. 앞의 객체가 null이면 그 뒤의 멤버 접근이나 호출을 건너뜁니다. 다만 지금까지는 값을 읽거나 메서드를 부를 때만 쓸 수 있었습니다.
+
+```csharp
+// C# 13까지도 되던 것: 읽기와 호출
+int? hp = enemy?.Hp;                 // enemy가 null이면 hp도 null
+string name = enemy?.Name ?? "이름 없음";
+var first = enemies?[0];             // 인덱서에는 ?[]
+enemy?.TakeDamage(10);               // enemy가 null이면 호출하지 않음
+
+// C# 13까지 안 되던 것: 대입
+enemy?.Hp = 0;                       // 컴파일 오류
+```
+
+그래서 null일 수 있는 객체에 값을 넣으려면 `if`로 먼저 확인해야 했습니다. C# 14부터는 대입문 왼쪽에도 `?.`를 쓸 수 있습니다.
 
 <CodeCompare
   beforeLabel="C# 13까지"

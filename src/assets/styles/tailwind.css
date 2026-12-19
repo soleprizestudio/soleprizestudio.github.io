@@ -163,3 +163,13 @@
   content: '+';
   color: #3fb950;
 }
+
+/* The post body styles inline code as a chip (prose-code:bg-*, px, py,
+   rounded in SinglePost). Code inside a fenced block is a <code> too, so
+   without this every line of a code block gets a light box behind it. */
+.prose pre code {
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  font-weight: inherit;
+}

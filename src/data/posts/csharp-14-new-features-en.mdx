@@ -82,7 +82,20 @@ If the class already has a member named `field`, things can get confusing or beh
 
 ## 2. Null-conditional assignment
 
-`?.` used to work only for reading values. To assign to an object that might be null, you had to check it with an `if` first. From C# 14, `?.` can also appear on the left side of an assignment.
+`?.` (the null-conditional operator) has been around since C# 6. If the object on its left is null, the member access or call after it is skipped. Until now, though, you could only use it to read values or call methods.
+
+```csharp
+// Worked before C# 14: reading and calling
+int? hp = enemy?.Hp;                 // null if enemy is null
+string name = enemy?.Name ?? "No name";
+var first = enemies?[0];             // ?[] for indexers
+enemy?.TakeDamage(10);               // not called if enemy is null
+
+// Didn't work before C# 14: assignment
+enemy?.Hp = 0;                       // compile error
+```
+
+So to assign to an object that might be null, you had to check it with an `if` first. From C# 14, `?.` can also appear on the left side of an assignment.
 
 <CodeCompare
   beforeLabel="Up to C# 13"
