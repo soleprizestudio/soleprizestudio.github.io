@@ -1,6 +1,7 @@
 ---
 title: 'Web dice for Catan, Yahtzee and D&D: just pick the game and roll'
 excerpt: 'Catan takes two d6, Yahtzee five, and D&D everything from d4 to d20. Pick the game and these web dice are ready to roll.'
+image: '~/assets/images/board-game-dice-launch-thumbnail-en.jpg'
 publishDate: '2026.08.16'
 author: ''
 draft: false

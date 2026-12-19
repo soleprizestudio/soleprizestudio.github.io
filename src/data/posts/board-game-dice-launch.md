@@ -5,7 +5,7 @@ category: '개발일지'
 tags:
   - 보드게임 주사위
   - 개발
-image: ''
+image: '~/assets/images/board-game-dice-launch-thumbnail.jpg'
 publishDate: '2026.08.16'
 author: ''
 draft: false

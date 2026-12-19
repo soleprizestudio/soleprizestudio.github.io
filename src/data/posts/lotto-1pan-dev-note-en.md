@@ -1,6 +1,7 @@
 ---
 title: "I made Lotto 1pan, an odd lottery app that doesn't pick your numbers"
 excerpt: "Why I cut the number generator, and what I learned for the first time getting the app through review and release."
+image: '~/assets/images/lotto-1pan-dev-note-thumbnail-en.jpg'
 publishDate: 2026-07-25T08:45:00.000Z
 author: ''
 draft: false

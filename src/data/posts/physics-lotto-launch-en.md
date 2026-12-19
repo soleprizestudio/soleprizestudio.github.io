@@ -1,6 +1,7 @@
 ---
 title: 'A lottery machine that rolls balls instead of random numbers'
 excerpt: 'Air blown into a glass drum mixes the balls, which are then drawn up one at a time. In this lottery machine, a physics simulation picks the numbers.'
+image: '~/assets/images/physics-lotto-launch-thumbnail-en.jpg'
 publishDate: '2026.08.28'
 author: ''
 draft: false

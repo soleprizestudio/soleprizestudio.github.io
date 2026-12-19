@@ -5,7 +5,7 @@ category: '개발일지'
 tags:
   - Physics Lotto
   - 개발
-image: ''
+image: '~/assets/images/physics-lotto-launch-thumbnail.jpg'
 publishDate: '2026.08.28'
 author: ''
 draft: false

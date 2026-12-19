@@ -5,7 +5,7 @@ category: "개발일지"
 tags:
   - 로또 1판
   - 개발
-image: ""
+image: '~/assets/images/lotto-1pan-dev-note-2-thumbnail.jpg'
 publishDate: "2026.08.09"
 author: ""
 draft: false

@@ -1,6 +1,7 @@
 ---
 title: "Why my iOS widget couldn't get a location: it wasn't the Always permission"
 excerpt: "What I ran into over the updates since the first release (1.0.0). The highlight, I'd say, is my wild goose chase over the widget's location."
+image: '~/assets/images/lotto-1pan-dev-note-2-thumbnail-en.jpg'
 publishDate: "2026.08.09"
 author: ''
 draft: false

@@ -5,7 +5,7 @@ category: "아이디어"
 tags:
   - 기획
   - 아이디어 발굴
-image: ""
+image: '~/assets/images/next-apps-idea-thumbnail.jpg'
 publishDate: "2026.07.26"
 author: ""
 draft: false
