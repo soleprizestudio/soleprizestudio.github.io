@@ -1,0 +1,341 @@
+---
+title: 'C# 14에서 편해진 것들'
+excerpt: 'C# 14에서 바뀐 문법을 이전 코드와 나란히 놓고, 무엇이 편해졌는지 정리했습니다.'
+category: '개발 지식'
+tags:
+  - C#
+  - .NET
+image: '~/assets/images/csharp-14-thumbnail.jpg'
+publishDate: '2026.12.19'
+author: ''
+draft: false
+---
+
+import CodeCompare from '~/components/blog/CodeCompare.astro';
+
+요즘은 직접 코딩하는 사람이 예전만큼 많지 않을 겁니다. 그래도 문법은 꾸준히 익혀 둬야 나중에 디버깅이 필요한 순간이 왔을 때 도움이 된다고 생각해서 이 글을 쓰게 됐습니다.
+
+C# 14는 .NET 10과 함께 나온 버전입니다. Godot 4.8부터 C# 프로젝트에 .NET 10이 필요해지면서 Godot에서도 C# 14 문법을 쓸 수 있게 됐습니다. 이 글에서는 C# 14에서 바뀐 문법을 이전 코드와 나란히 놓고 무엇이 편해졌는지 정리했습니다.
+
+비교 상자에는 C# 13까지의 코드와 C# 14 코드를 나란히 놓았습니다. 화면이 좁으면 위아래로 놓입니다. 빨간 줄은 C# 14 코드에서 빠진 줄이고 초록 줄은 새로 들어간 줄입니다.
+
+## 한눈에 보기
+
+| 바뀐 점                  | 편해진 부분                                                 |
+| ------------------------ | ----------------------------------------------------------- |
+| `field` 키워드           | 속성에 로직을 넣어도 필드를 따로 선언하지 않아도 됩니다     |
+| null 조건부 할당         | null 확인용 `if` 없이 `?.`로 바로 대입합니다                |
+| 확장 멤버                | 확장 속성과 정적 확장 멤버를 만들 수 있습니다               |
+| 람다 매개변수 한정자     | `out`, `ref`가 붙어도 타입을 생략할 수 있습니다             |
+| `nameof(List<>)`         | 이름만 필요할 때 타입 인수를 넣지 않아도 됩니다             |
+| 암시적 span 변환         | 배열에 span 확장 메서드를 바로 붙일 수 있습니다             |
+| 사용자 정의 복합 대입    | `+=`를 직접 정의해서 객체를 새로 만들지 않고 값만 바꿉니다  |
+| partial 생성자·이벤트    | 생성자와 이벤트도 선언과 구현을 나눌 수 있습니다            |
+
+## 쓰려면 필요한 것
+
+C# 14는 .NET 10에서 지원됩니다. .NET 10 SDK나 Visual Studio 2026을 설치하고 프로젝트의 대상 프레임워크를 `net10.0`으로 두면 됩니다. .NET 10은 2025년 11월에 나온 LTS 버전이고 2028년 11월 10일까지 지원됩니다.
+
+C# 버전은 대상 프레임워크를 따라갑니다. 공식 문서에는 대상 프레임워크보다 새 C# 버전을 쓰는 건 지원하지 않는다고 나와 있습니다. `LangVersion`만 올리기보다는 대상 프레임워크를 올리는 쪽이 맞습니다.
+
+게임 엔진은 이렇습니다.
+
+- **Godot 4.8**: C#을 쓰려면 .NET 10이 필요합니다. 릴리스 노트에도 이번 변경으로 C# 13과 C# 14 기능을 모두 쓸 수 있게 됐다고 적혀 있습니다.
+- **Unity**: Unity 6.7 LTS 매뉴얼에는 C# 언어 버전이 C# 9.0으로 나와 있습니다. 아직 베타인 Unity 7000.0 매뉴얼에서는 API 호환성 수준이 .NET인 플랫폼은 C# 14, .NET Standard 2.1이나 .NET Framework인 플랫폼은 C# 9.0이라고 합니다. LTS 버전에서는 이 글의 문법을 아직 쓸 수 없습니다.
+
+## 1. `field` 키워드
+
+속성에 값 검사 같은 로직을 조금이라도 넣으려면 지금까지는 자동 속성을 쓸 수 없었습니다. 값을 담아 둘 private 필드를 따로 선언하고 get과 set을 모두 직접 써야 했습니다. C# 14에서는 접근자 안에서 `field`라고 쓰면 컴파일러가 만들어 주는 필드를 가리킵니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+public class Player
+{
+    private int _hp;
+
+    public int Hp
+    {
+        get => _hp;
+        set => _hp = Math.Clamp(value, 0, MaxHp);
+    }
+
+    public int MaxHp { get; set; } = 100;
+}
+`}
+  after={`
+public class Player
+{
+    public int Hp
+    {
+        get;
+        set => field = Math.Clamp(value, 0, MaxHp);
+    }
+
+    public int MaxHp { get; set; } = 100;
+}
+`}
+/>
+
+체력을 0과 최대치 사이로 묶을 때처럼 set에만 로직이 필요하면 get은 `get;`으로 두면 됩니다. 필드 이름을 따로 짓지 않아도 되고 클래스 안의 다른 코드가 `_hp`를 직접 건드릴 일도 없어집니다.
+
+클래스에 이미 `field`라는 이름의 멤버가 있으면 헷갈리거나 동작이 바뀔 수 있습니다. 공식 문서는 이럴 때 `@field`나 `this.field`로 구분하거나 기존 이름을 바꾸라고 안내합니다.
+
+## 2. null 조건부 할당
+
+`?.`는 원래 값을 읽을 때만 쓸 수 있었습니다. null일 수 있는 객체에 값을 넣으려면 `if`로 먼저 확인해야 했습니다. C# 14부터는 대입문 왼쪽에도 `?.`를 쓸 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+if (enemy is not null)
+{
+    enemy.Target = FindNearestPlayer();
+}
+
+if (enemy is not null)
+{
+    enemy.Hp -= damage;
+}
+`}
+  after={`
+enemy?.Target = FindNearestPlayer();
+
+enemy?.Hp -= damage;
+`}
+/>
+
+`enemy`가 null이면 대입은 일어나지 않고 오른쪽의 `FindNearestPlayer()`도 호출되지 않습니다. `if`로 감쌌을 때와 동작이 같습니다. `+=`, `-=` 같은 복합 대입은 되지만 `++`, `--`는 쓸 수 없습니다.
+
+## 3. 확장 멤버
+
+지금까지 확장으로 만들 수 있는 건 사실상 메서드뿐이었습니다. 그래서 속성처럼 쓰고 싶은 것도 `IsEmpty()`처럼 괄호가 붙은 메서드로 만들어야 했습니다. C# 14에서는 `extension` 블록 안에 속성, 메서드, 연산자를 함께 넣을 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+public static class ListExtensions
+{
+    public static bool IsEmpty<T>(this List<T> list)
+        => list.Count == 0;
+
+    public static T PickRandom<T>(this List<T> list)
+        => list[Random.Shared.Next(list.Count)];
+}
+
+if (enemies.IsEmpty()) return;
+var target = enemies.PickRandom();
+`}
+  after={`
+public static class ListExtensions
+{
+    extension<T>(List<T> list)
+    {
+        public bool IsEmpty => list.Count == 0;
+
+        public T PickRandom()
+            => list[Random.Shared.Next(list.Count)];
+    }
+}
+
+if (enemies.IsEmpty) return;
+var target = enemies.PickRandom();
+`}
+/>
+
+`extension<T>(List<T> list)`는 이 블록의 멤버를 `List<T>`에 붙인다는 선언입니다. 블록 안에서는 메서드마다 `this List<T> list`를 반복해서 쓰지 않아도 됩니다.
+
+괄호 안에 이름 없이 타입만 쓰면 정적 확장 멤버가 됩니다. 직접 만들지 않은 타입에도 `TimeSpan.FromFrames(30)` 같은 정적 메서드를 붙일 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+public static class TimeHelper
+{
+    public static TimeSpan FromFrames(int frames)
+        => TimeSpan.FromSeconds(frames / 60.0);
+}
+
+var delay = TimeHelper.FromFrames(30);
+`}
+  after={`
+public static class TimeHelper
+{
+    extension(TimeSpan)
+    {
+        public static TimeSpan FromFrames(int frames)
+            => TimeSpan.FromSeconds(frames / 60.0);
+    }
+}
+
+var delay = TimeSpan.FromFrames(30);
+`}
+/>
+
+예전 방식의 확장 메서드도 그대로 동작하고 새 문법으로 옮겨도 호환성이 깨지지 않습니다. 다만 한 클래스 안의 확장 멤버는 블록이 달라도 시그니처가 겹치면 안 됩니다. 확장 인덱서는 C# 14가 아니라 C# 15부터 됩니다.
+
+## 4. 람다 매개변수 한정자
+
+람다 매개변수는 보통 타입을 생략할 수 있습니다. 하지만 `out`이나 `ref`가 하나라도 붙으면 매개변수 타입을 전부 적어야 했습니다. C# 14에서는 이 제한이 없어졌습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+delegate bool TryParse<T>(string text, out T result);
+
+TryParse<int> parse = (string text, out int result)
+    => int.TryParse(text, out result);
+`}
+  after={`
+delegate bool TryParse<T>(string text, out T result);
+
+TryParse<int> parse = (text, out result)
+    => int.TryParse(text, out result);
+`}
+/>
+
+`scoped`, `ref`, `in`, `out`, `ref readonly`가 여기에 해당합니다. `params`는 지금도 타입을 적어야 합니다.
+
+## 5. `nameof(List<>)`
+
+`nameof`에 제네릭 타입을 넣을 때는 `List<int>`처럼 타입 인수를 채운 형태만 쓸 수 있었습니다. 결과는 어차피 `"List"`인데 아무 타입이나 넣어야 했습니다. C# 14부터는 비워 둘 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+string name = nameof(List<int>); // "List"
+`}
+  after={`
+string name = nameof(List<>); // "List"
+`}
+/>
+
+## 6. 암시적 span 변환
+
+C# 14는 `T[]`, `Span<T>`, `ReadOnlySpan<T>` 사이의 관계를 언어 차원에서 알아봅니다. 배열에서 `Span<T>`나 `ReadOnlySpan<T>`로, `Span<T>`에서 `ReadOnlySpan<T>`로, `string`에서 `ReadOnlySpan<char>`로 가는 변환이 암시적 span 변환이 됐습니다. 확장 메서드를 붙일 때도 이 변환이 적용됩니다.
+
+`ReadOnlySpan<int>`를 받는 확장 메서드가 있다고 해 보겠습니다.
+
+```csharp
+public static class SpanExtensions
+{
+    public static int Total(this ReadOnlySpan<int> values)
+    {
+        int sum = 0;
+        foreach (int v in values) sum += v;
+        return sum;
+    }
+}
+```
+
+이전에는 배열에 이 메서드를 바로 붙일 수 없어서 `ReadOnlySpan<int>`로 한 번 감싸야 했습니다. 이제는 배열에서 바로 부를 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+int[] scores = [10, 20, 30];
+
+int total = new ReadOnlySpan<int>(scores).Total();
+`}
+  after={`
+int[] scores = [10, 20, 30];
+
+int total = scores.Total();
+`}
+/>
+
+이 변환 때문에 기존 코드가 C# 13 때와 다른 오버로드를 고르거나, 후보가 늘어나 모호하다는 컴파일 오류가 날 수 있습니다. 공식 호환성 문서에 예시와 우회 방법이 있으니 프로젝트를 올린 뒤 처음 보는 오류가 나면 먼저 확인해 보세요.
+
+## 7. 사용자 정의 복합 대입
+
+이전에는 `+=`를 따로 오버로드할 수 없었습니다. `+`를 정의하면 `+=`는 자동으로 `a = a + b`로 처리됐고 클래스라면 `+=`를 할 때마다 새 객체가 만들어졌습니다. C# 14부터는 `+=` 자체를 인스턴스 메서드로 정의해서 객체 안의 값만 바꿀 수 있습니다.
+
+<CodeCompare
+  beforeLabel="C# 13까지"
+  afterLabel="C# 14"
+  before={`
+public class Stats
+{
+    public int Atk, Def;
+
+    public static Stats operator +(Stats a, Stats b)
+        => new()
+        {
+            Atk = a.Atk + b.Atk,
+            Def = a.Def + b.Def,
+        };
+}
+
+total += buff; // total = total + buff, 새 객체
+`}
+  after={`
+public class Stats
+{
+    public int Atk, Def;
+
+    public void operator +=(Stats b)
+    {
+        Atk += b.Atk;
+        Def += b.Def;
+    }
+}
+
+total += buff; // total 객체의 값만 바뀜
+`}
+/>
+
+규칙은 네 가지입니다. `public`이어야 하고 `static`은 붙일 수 없습니다. 반환형은 `void`이고 매개변수는 오른쪽 값 하나입니다. `++`와 `--`도 `public void operator ++()`처럼 매개변수 없이 정의할 수 있습니다. `+`와 `+=`를 둘 다 정의해 두면, 변수에 `+=`를 쓸 때는 직접 정의한 `+=`가 먼저 쓰입니다.
+
+디버깅할 때 알아 둘 점이 하나 있습니다. 예전에는 `total += buff`가 새 객체를 만들었기 때문에 다른 변수가 가리키던 원래 객체는 그대로 남았습니다. `+=`를 직접 정의하면 같은 객체가 바뀌므로, 그 객체를 여러 곳에서 참조하고 있었다면 모든 곳의 값이 함께 바뀝니다.
+
+## 8. partial 생성자와 partial 이벤트
+
+이제 생성자와 이벤트도 partial 메서드나 partial 속성처럼 선언과 구현을 나눌 수 있습니다. 직접 쓸 일은 많지 않고 소스 생성기처럼 코드를 나눠서 만드는 경우에 쓸모가 있습니다.
+
+```csharp
+// 선언하는 쪽
+public partial class Player
+{
+    public partial Player(string name);
+    public partial event Action? Died;
+}
+
+// 구현하는 쪽
+public partial class Player
+{
+    public partial Player(string name) { /* ... */ }
+
+    public partial event Action? Died
+    {
+        add { /* ... */ }
+        remove { /* ... */ }
+    }
+}
+```
+
+선언과 구현은 하나씩만 있어야 합니다. 생성자의 `: this()`나 `: base()`는 구현하는 쪽에만 쓸 수 있고 이벤트를 구현하는 쪽에는 `add`와 `remove`가 있어야 합니다.
+
+## 참고한 곳
+
+- [C# 14의 새로운 기능 (Microsoft Learn)](https://learn.microsoft.com/ko-kr/dotnet/csharp/whats-new/csharp-14)
+- [확장 멤버 선언](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/keywords/extension)
+- [멤버 액세스 및 null 조건부 연산자](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/operators/member-access-operators)
+- [람다 식](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/operators/lambda-expressions)
+- [연산자 오버로드](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/operators/operator-overloading)
+- [기본 제공 형식 (암시적 span 변환)](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/builtin-types/built-in-types)
+- [Partial 멤버](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/keywords/partial-member)
+- [C# 13 이후 C# 컴파일러의 비호환적 변경](https://learn.microsoft.com/ko-kr/dotnet/csharp/whats-new/breaking-changes/compiler%20breaking%20changes%20-%20dotnet%2010)
+- [언어 버전 구성](https://learn.microsoft.com/ko-kr/dotnet/csharp/language-reference/configure-language-version)
+- [Announcing .NET 10 (.NET 블로그)](https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/)
+- [Godot 4.8 공식 릴리스 페이지](https://godotengine.org/releases/4.8/)
+- [Unity 6.7 매뉴얼: C# 컴파일러와 언어 버전](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler)
+- [Unity 7000.0 베타 매뉴얼: C# 컴파일러와 언어 버전](https://docs.unity.com/en-us/engine/7000.0/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler)
+
+_이 글은 AI의 도움을 받아 정리했고 내용은 [Microsoft Learn의 C# 14 문서](https://learn.microsoft.com/ko-kr/dotnet/csharp/whats-new/csharp-14)로 확인했습니다. 예제 코드는 공식 문서 예제를 바탕으로 AI를 시켜서 게임 코드에 가깝게 바꾼 것입니다._

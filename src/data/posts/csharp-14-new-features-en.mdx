@@ -1,0 +1,339 @@
+---
+title: 'What got easier in C# 14'
+excerpt: 'The syntax changes in C# 14, set side by side with the code you had to write before, and what each one saves you.'
+image: '~/assets/images/csharp-14-thumbnail-en.jpg'
+publishDate: '2026.12.19'
+author: ''
+draft: false
+lang: en
+translationKey: csharp-14-new-features
+---
+
+import CodeCompare from '~/components/blog/CodeCompare.astro';
+
+Fewer people write every line of code by hand these days. Even so, I think it pays to keep up with the language itself, because it helps when the moment comes to debug something. That's why I wrote this post.
+
+C# 14 shipped with .NET 10. Since Godot 4.8 now requires .NET 10 for C# projects, C# 14 syntax works in Godot too. This post puts each C# 14 change next to the code you had to write before and looks at what got easier.
+
+Each comparison box shows code up to C# 13 next to the C# 14 version. On narrow screens they stack. Red lines are gone in the C# 14 code, and green lines are new.
+
+## At a glance
+
+| Change                           | What got easier                                                      |
+| -------------------------------- | -------------------------------------------------------------------- |
+| The `field` keyword              | Properties with logic no longer need a separately declared field     |
+| Null-conditional assignment      | Assign through `?.` without an `if` null check                       |
+| Extension members                | Extension properties and static extension members                    |
+| Modifiers on lambda parameters   | Parameter types can be left out even with `out` or `ref`             |
+| `nameof(List<>)`                 | No type argument needed when you only want the name                  |
+| Implicit span conversions        | Span extension methods work directly on arrays                       |
+| User-defined compound assignment | Define `+=` yourself and change the object instead of making a new one |
+| Partial constructors and events  | Constructors and events can split declaration and implementation     |
+
+## What you need
+
+C# 14 is supported on .NET 10. Install the .NET 10 SDK or Visual Studio 2026 and target `net10.0` in your project. .NET 10 came out in November 2025 as an LTS release and is supported until November 10, 2028.
+
+The C# version follows the target framework. The official docs say that using a C# version newer than the one tied to your target framework isn't supported, so raise the target framework rather than only bumping `LangVersion`.
+
+As for game engines:
+
+- **Godot 4.8**: C# needs .NET 10. The release notes say this change brings full support for both C# 13 and C# 14 features.
+- **Unity**: The Unity 6.7 LTS manual lists the C# language version as C# 9.0. The manual for Unity 7000.0, still in beta, says platforms using the .NET API compatibility level get C# 14, while platforms on .NET Standard 2.1 or .NET Framework stay on C# 9.0. On the LTS release, none of the syntax in this post works yet.
+
+## 1. The `field` keyword
+
+Until now, adding even a little logic to a property, such as a range check, meant giving up auto-properties. You had to declare a private field to hold the value and write both get and set yourself. In C# 14, writing `field` inside an accessor refers to the field the compiler creates for you.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+public class Player
+{
+    private int _hp;
+
+    public int Hp
+    {
+        get => _hp;
+        set => _hp = Math.Clamp(value, 0, MaxHp);
+    }
+
+    public int MaxHp { get; set; } = 100;
+}
+`}
+  after={`
+public class Player
+{
+    public int Hp
+    {
+        get;
+        set => field = Math.Clamp(value, 0, MaxHp);
+    }
+
+    public int MaxHp { get; set; } = 100;
+}
+`}
+/>
+
+When only set needs logic, as when clamping health between 0 and the maximum, get can stay as `get;`. You don't have to name a field, and no other code in the class can touch `_hp` directly.
+
+If the class already has a member named `field`, things can get confusing or behave differently. The official docs suggest telling them apart with `@field` or `this.field`, or renaming the existing member.
+
+## 2. Null-conditional assignment
+
+`?.` used to work only for reading values. To assign to an object that might be null, you had to check it with an `if` first. From C# 14, `?.` can also appear on the left side of an assignment.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+if (enemy is not null)
+{
+    enemy.Target = FindNearestPlayer();
+}
+
+if (enemy is not null)
+{
+    enemy.Hp -= damage;
+}
+`}
+  after={`
+enemy?.Target = FindNearestPlayer();
+
+enemy?.Hp -= damage;
+`}
+/>
+
+If `enemy` is null, no assignment happens and `FindNearestPlayer()` on the right side isn't called either, the same as with the `if`. Compound assignments like `+=` and `-=` work, but `++` and `--` don't.
+
+## 3. Extension members
+
+Until now, extensions were in practice limited to methods. Anything you wanted to use like a property still had to be a method with parentheses, like `IsEmpty()`. In C# 14, an `extension` block can hold properties, methods and operators together.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+public static class ListExtensions
+{
+    public static bool IsEmpty<T>(this List<T> list)
+        => list.Count == 0;
+
+    public static T PickRandom<T>(this List<T> list)
+        => list[Random.Shared.Next(list.Count)];
+}
+
+if (enemies.IsEmpty()) return;
+var target = enemies.PickRandom();
+`}
+  after={`
+public static class ListExtensions
+{
+    extension<T>(List<T> list)
+    {
+        public bool IsEmpty => list.Count == 0;
+
+        public T PickRandom()
+            => list[Random.Shared.Next(list.Count)];
+    }
+}
+
+if (enemies.IsEmpty) return;
+var target = enemies.PickRandom();
+`}
+/>
+
+`extension<T>(List<T> list)` declares that the members in the block attach to `List<T>`. Inside the block you no longer repeat `this List<T> list` on every method.
+
+Write only a type in the parentheses, with no name, and you get static extension members. That lets you add a static method such as `TimeSpan.FromFrames(30)` to a type you didn't write.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+public static class TimeHelper
+{
+    public static TimeSpan FromFrames(int frames)
+        => TimeSpan.FromSeconds(frames / 60.0);
+}
+
+var delay = TimeHelper.FromFrames(30);
+`}
+  after={`
+public static class TimeHelper
+{
+    extension(TimeSpan)
+    {
+        public static TimeSpan FromFrames(int frames)
+            => TimeSpan.FromSeconds(frames / 60.0);
+    }
+}
+
+var delay = TimeSpan.FromFrames(30);
+`}
+/>
+
+Old-style extension methods still work, and moving them to the new syntax doesn't break anything. All extension members in one class need unique signatures, though, even across different blocks. Extension indexers aren't part of C# 14; they arrive in C# 15.
+
+## 4. Modifiers on lambda parameters
+
+Lambda parameters can usually leave out their types. But as soon as one had `out` or `ref`, you had to write out every parameter type. C# 14 removes that restriction.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+delegate bool TryParse<T>(string text, out T result);
+
+TryParse<int> parse = (string text, out int result)
+    => int.TryParse(text, out result);
+`}
+  after={`
+delegate bool TryParse<T>(string text, out T result);
+
+TryParse<int> parse = (text, out result)
+    => int.TryParse(text, out result);
+`}
+/>
+
+This covers `scoped`, `ref`, `in`, `out` and `ref readonly`. `params` still needs an explicit type.
+
+## 5. `nameof(List<>)`
+
+Passing a generic type to `nameof` used to require filling in a type argument, as in `List<int>`. The result is `"List"` either way, yet you had to put some type in. From C# 14 you can leave it empty.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+string name = nameof(List<int>); // "List"
+`}
+  after={`
+string name = nameof(List<>); // "List"
+`}
+/>
+
+## 6. Implicit span conversions
+
+C# 14 understands the relationship between `T[]`, `Span<T>` and `ReadOnlySpan<T>` at the language level. Conversions from an array to `Span<T>` or `ReadOnlySpan<T>`, from `Span<T>` to `ReadOnlySpan<T>`, and from `string` to `ReadOnlySpan<char>` are now implicit span conversions, and they also apply when calling extension methods.
+
+Say you have an extension method that takes a `ReadOnlySpan<int>`.
+
+```csharp
+public static class SpanExtensions
+{
+    public static int Total(this ReadOnlySpan<int> values)
+    {
+        int sum = 0;
+        foreach (int v in values) sum += v;
+        return sum;
+    }
+}
+```
+
+Before, you couldn't call it on an array directly and had to wrap the array in a `ReadOnlySpan<int>` first. Now you can call it straight on the array.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+int[] scores = [10, 20, 30];
+
+int total = new ReadOnlySpan<int>(scores).Total();
+`}
+  after={`
+int[] scores = [10, 20, 30];
+
+int total = scores.Total();
+`}
+/>
+
+Because of these conversions, existing code may pick a different overload than it did under C# 13, or fail to compile with an ambiguity error because there are more candidates. The official breaking-changes page has examples and workarounds, so check it first if you see an unfamiliar error after upgrading.
+
+## 7. User-defined compound assignment
+
+Before, `+=` couldn't be overloaded on its own. Defining `+` made `+=` work as `a = a + b`, so for a class every `+=` created a new object. From C# 14, you can define `+=` itself as an instance method and change the values inside the object.
+
+<CodeCompare
+  beforeLabel="Up to C# 13"
+  afterLabel="C# 14"
+  before={`
+public class Stats
+{
+    public int Atk, Def;
+
+    public static Stats operator +(Stats a, Stats b)
+        => new()
+        {
+            Atk = a.Atk + b.Atk,
+            Def = a.Def + b.Def,
+        };
+}
+
+total += buff; // total = total + buff, a new object
+`}
+  after={`
+public class Stats
+{
+    public int Atk, Def;
+
+    public void operator +=(Stats b)
+    {
+        Atk += b.Atk;
+        Def += b.Def;
+    }
+}
+
+total += buff; // only the values in total change
+`}
+/>
+
+There are four rules. It must be `public` and can't be `static`. The return type is `void`, and it takes one parameter, the right-hand value. `++` and `--` can be defined the same way with no parameters, as in `public void operator ++()`. If you define both `+` and `+=`, applying `+=` to a variable uses your `+=` first.
+
+One thing to keep in mind when debugging: before, `total += buff` created a new object, so the original object that other variables pointed to stayed as it was. With your own `+=`, the same object changes, so if several places hold a reference to it, they all see the new values.
+
+## 8. Partial constructors and partial events
+
+Constructors and events can now split declaration and implementation, like partial methods and partial properties. You won't write these by hand often; they're useful when code is generated in pieces, as with source generators.
+
+```csharp
+// Declaring side
+public partial class Player
+{
+    public partial Player(string name);
+    public partial event Action? Died;
+}
+
+// Implementing side
+public partial class Player
+{
+    public partial Player(string name) { /* ... */ }
+
+    public partial event Action? Died
+    {
+        add { /* ... */ }
+        remove { /* ... */ }
+    }
+}
+```
+
+There must be exactly one declaration and one implementation. A constructor's `: this()` or `: base()` can only go on the implementing side, and the implementing side of an event needs `add` and `remove`.
+
+## Sources
+
+- [What's new in C# 14 (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14)
+- [Extension member declarations](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension)
+- [Member access and null-conditional operators](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/member-access-operators)
+- [Lambda expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-expressions)
+- [Operator overloading](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/operator-overloading)
+- [Built-in types (implicit span conversions)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/built-in-types)
+- [Partial members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/partial-member)
+- [Breaking changes in the C# compiler after C# 13](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/breaking-changes/compiler%20breaking%20changes%20-%20dotnet%2010)
+- [Configure the C# language version](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/configure-language-version)
+- [Announcing .NET 10 (.NET Blog)](https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/)
+- [Godot 4.8 official release page](https://godotengine.org/releases/4.8/)
+- [Unity 6.7 manual: C# compiler and language version](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler)
+- [Unity 7000.0 beta manual: C# compiler and language version](https://docs.unity.com/en-us/engine/7000.0/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler)
+
+_This post was put together with help from AI, translated from the Korean original with AI, and checked against the [Microsoft Learn C# 14 documentation](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14). The code examples are based on the official docs, reworked with AI to look more like game code._

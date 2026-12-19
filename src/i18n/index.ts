@@ -136,6 +136,8 @@ const ui = {
     'blog.searchPlaceholder': '글 검색',
     'blog.searchEmpty': '검색 결과가 없어요.',
     'blog.share': '공유',
+    'code.before': '이전 방식',
+    'code.after': '새 방식',
 
     'lang.switchTo': 'English로 보기',
   },
@@ -226,6 +228,8 @@ const ui = {
     'blog.searchPlaceholder': 'Search posts',
     'blog.searchEmpty': 'No posts match.',
     'blog.share': 'Share',
+    'code.before': 'Before',
+    'code.after': 'After',
 
     'lang.switchTo': '한국어로 보기',
   },

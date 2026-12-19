@@ -122,3 +122,44 @@
 :root {
   --header-h: 4rem;
 }
+
+/* CodeCompare (src/components/blog/CodeCompare.astro). It lives here rather
+   than in the component because post bodies are rendered outside the page
+   (in getStaticPaths), so a component <style> inside a post never reaches
+   the page. */
+.code-compare pre {
+  margin: 0;
+  padding: 0.875rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+/* One grid row per line, so a marked line's background spans the full width. */
+.code-compare pre code {
+  display: grid;
+  min-width: max-content;
+}
+.code-compare .line {
+  position: relative;
+  /* A grid row with no text would be 0 tall; keep blank lines one line high. */
+  min-height: 1.65em;
+  padding: 0 1rem 0 1.75rem;
+}
+.code-compare .line.diff-del {
+  background: rgb(248 81 73 / 0.16);
+}
+.code-compare .line.diff-add {
+  background: rgb(63 185 80 / 0.16);
+}
+.code-compare .line.diff-del::before,
+.code-compare .line.diff-add::before {
+  position: absolute;
+  left: 0.625rem;
+}
+.code-compare .line.diff-del::before {
+  content: '-';
+  color: #f85149;
+}
+.code-compare .line.diff-add::before {
+  content: '+';
+  color: #3fb950;
+}

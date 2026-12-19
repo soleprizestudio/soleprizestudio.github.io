@@ -3,7 +3,7 @@ import type { Page } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import BlogIndex from '~/components/blog/BlogIndex.astro';
 
-import { blogListRobots, findCategories, getBlogLocales } from '~/utils/blog';
+import { blogListRobots, fetchPostsFor, findCategories, getBlogLocales } from '~/utils/blog';
 import { DEFAULT_LOCALE, getLocaleFromUrl, useTranslations } from '~/i18n';
 import type { Post } from '~/types';
 
@@ -32,7 +32,13 @@ const metadata = {
   },
 };
 
-const locales = await getBlogLocales();
+// Page 2 and later only exist in a language with enough posts to fill them,
+// so /posts/2/ offers no switch to an /en/posts/2/ that was never built.
+const locales = (
+  await Promise.all((await getBlogLocales()).map(async (code) => ({ code, count: (await fetchPostsFor(code)).length })))
+)
+  .filter(({ count }) => currentPage <= Math.ceil(count / page.size))
+  .map(({ code }) => code);
 ---
 
 <Layout metadata={metadata} locales={locales}>
