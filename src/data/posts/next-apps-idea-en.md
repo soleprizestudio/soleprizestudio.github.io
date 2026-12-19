@@ -1,5 +1,5 @@
 ---
-title: 'Three apps a weekend developer might build next'
+title: 'Four apps a weekend developer might build next'
 excerpt: 'I sorted out my thoughts on what to build next.'
 image: '~/assets/images/next-apps-idea-thumbnail-en.jpg'
 publishDate: '2026.07.26'
