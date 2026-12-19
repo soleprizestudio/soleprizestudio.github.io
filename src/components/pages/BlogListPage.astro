@@ -3,7 +3,7 @@ import type { Page } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import BlogIndex from '~/components/blog/BlogIndex.astro';
 
-import { blogListRobots, fetchPostsFor, findCategories, getBlogLocales } from '~/utils/blog';
+import { blogListRobots, fetchPostsFor, findCategories, findTags, getBlogLocales } from '~/utils/blog';
 import { DEFAULT_LOCALE, getLocaleFromUrl, useTranslations } from '~/i18n';
 import type { Post } from '~/types';
 
@@ -16,10 +16,11 @@ const currentPage = page.currentPage ?? 1;
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-// Categories and the search box are built over the Korean posts; the English
+// Categories, tags and the search box are built over the Korean posts; the English
 // list is still short enough to read without them.
 const showToolbar = locale === DEFAULT_LOCALE && page.data.length > 0;
 const categories = showToolbar ? await findCategories() : [];
+const tags = showToolbar ? await findTags() : [];
 
 const metadata = {
   title: `${t('blog.title')}${currentPage > 1 ? ` — ${t('blog.page').replace('{n}', String(currentPage))}` : ''}`,
@@ -49,5 +50,6 @@ const locales = (
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
     categories={showToolbar ? categories : undefined}
+    tags={tags}
   />
 </Layout>

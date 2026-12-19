@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
-import { blogCategoryRobots, findCategories, getStaticPathsBlogCategory } from '~/utils/blog';
+import { blogCategoryRobots, findCategories, findTags, getStaticPathsBlogCategory } from '~/utils/blog';
+import { useTranslations } from '~/i18n';
 
 import Layout from '~/layouts/PageLayout.astro';
 import BlogIndex from '~/components/blog/BlogIndex.astro';
@@ -17,6 +18,8 @@ const { page, category } = Astro.props as Props;
 
 const currentPage = page.currentPage ?? 1;
 const categories = await findCategories();
+const tags = await findTags();
+const t = useTranslations('ko');
 
 const metadata = {
   title: `'${category.title}' 카테고리${currentPage > 1 ? ` — ${currentPage}페이지` : ''}`,
@@ -27,14 +30,19 @@ const metadata = {
 };
 ---
 
+<!--
+  The lead card keeps the blog's own line so it is the same height on every list page and
+  the pills below don't move; the category shows in the small label and the gold pill.
+-->
 <Layout metadata={metadata} locales={['ko']}>
   <BlogIndex
-    label="블로그 · 카테고리"
-    title={category.title}
+    label={`${t('blog.title')} · ${category.title}`}
+    title={t('blog.subtitle')}
     posts={page.data}
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
     categories={categories}
+    tags={tags}
     activeCategorySlug={category.slug}
   />
 </Layout>

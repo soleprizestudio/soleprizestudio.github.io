@@ -3,14 +3,17 @@ import { Icon } from 'astro-icon/components';
 import { getPermalink } from '~/utils/permalinks';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
 import type { Taxonomy } from '~/types';
+import type { TagWithCount } from '~/utils/blog';
 import { goldFill } from '~/utils/ui';
 
 export interface Props {
   categories: Taxonomy[];
+  tags?: TagWithCount[];
   activeCategorySlug?: string;
+  activeTagSlug?: string;
 }
 
-const { categories, activeCategorySlug } = Astro.props;
+const { categories, tags = [], activeCategorySlug, activeTagSlug } = Astro.props;
 const t = useTranslations(getLocaleFromUrl(Astro.url));
 
 const pillClass = (isActive: boolean) =>
@@ -20,8 +23,9 @@ const pillClass = (isActive: boolean) =>
 ---
 
 <!--
-  Search and categories, stacked for the blog's sidebar card. The "no results"
-  line lives next to the list (#blog-search-empty, in BlogIndex.astro).
+  Search, categories and tags, stacked for the blog's sidebar card. The "no results"
+  line lives next to the list (#blog-search-empty, in BlogIndex.astro). Every list
+  page shows the same pills, so they stay in the same place from page to page.
 -->
 <div class="flex flex-col gap-4">
   <div class="relative">
@@ -44,7 +48,7 @@ const pillClass = (isActive: boolean) =>
         <li>
           <a
             href={getPermalink('/posts')}
-            class={`inline-block rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${pillClass(!activeCategorySlug)}`}
+            class={`inline-block rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${pillClass(!activeCategorySlug && !activeTagSlug)}`}
           >
             {t('blog.all')}
           </a>
@@ -56,6 +60,27 @@ const pillClass = (isActive: boolean) =>
               class={`inline-block rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${pillClass(activeCategorySlug === category.slug)}`}
             >
               {category.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    tags.length > 0 && (
+      <ul
+        class="flex flex-wrap gap-1.5 border-t border-stone-200 pt-4 dark:border-white/10"
+        aria-label={t('blog.tags')}
+      >
+        {tags.map((tag) => (
+          <li>
+            <a
+              href={getPermalink(tag.slug, 'tag')}
+              class={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${pillClass(activeTagSlug === tag.slug)}`}
+            >
+              #{tag.title}
+              <span class="opacity-60">{tag.count}</span>
             </a>
           </li>
         ))}

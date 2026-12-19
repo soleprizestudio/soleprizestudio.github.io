@@ -18,12 +18,14 @@ const BASE_PATHNAME = SITE.base || '/';
 // `slugify` (limax) transliterates Latin-based scripts but strips Hangul
 // entirely, so a Korean-only tag/category/slug segment (e.g. "개발") comes
 // back as an empty string — which crashes route generation for [tag]/
-// [category] pages. Fall back to the original (trimmed) segment whenever
-// slugify has nothing left to offer.
+// [category] pages — and a mixed one loses its Korean ("로또 1판" became
+// "1"). Any segment with Hangul in it keeps its original (trimmed) text.
+const HANGUL = /[\u3131-\u318e\uac00-\ud7a3]/;
+
 export const cleanSlug = (text = '') =>
   trimSlash(text)
     .split('/')
-    .map((slug) => slugify(slug) || slug)
+    .map((slug) => (HANGUL.test(slug) ? slug : slugify(slug) || slug))
     .join('/');
 
 export const BLOG_BASE = cleanSlug(APP_BLOG?.list?.pathname);

@@ -6,6 +6,7 @@ import PageIntro from '~/components/ui/PageIntro.astro';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
 import { navyBody, pageSection, plainCard } from '~/utils/ui';
 import type { Post, Taxonomy } from '~/types';
+import type { TagWithCount } from '~/utils/blog';
 
 export interface Props {
   label: string;
@@ -16,10 +17,13 @@ export interface Props {
   nextUrl?: string;
   /** Search box and category pills. Omit to leave the sidebar with just the lead card. */
   categories?: Taxonomy[];
+  tags?: TagWithCount[];
   activeCategorySlug?: string;
+  activeTagSlug?: string;
 }
 
-const { label, title, description, posts, prevUrl, nextUrl, categories, activeCategorySlug } = Astro.props;
+const { label, title, description, posts, prevUrl, nextUrl, categories, tags, activeCategorySlug, activeTagSlug } =
+  Astro.props;
 const t = useTranslations(getLocaleFromUrl(Astro.url));
 ---
 
@@ -33,7 +37,12 @@ const t = useTranslations(getLocaleFromUrl(Astro.url));
       {
         categories && (
           <div class={plainCard}>
-            <BlogToolbar categories={categories} activeCategorySlug={activeCategorySlug} />
+            <BlogToolbar
+              categories={categories}
+              tags={tags}
+              activeCategorySlug={activeCategorySlug}
+              activeTagSlug={activeTagSlug}
+            />
           </div>
         )
       }

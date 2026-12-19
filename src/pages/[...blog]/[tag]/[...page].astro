@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
-import { blogTagRobots, getStaticPathsBlogTag } from '~/utils/blog';
+import { blogTagRobots, findCategories, findTags, getStaticPathsBlogTag } from '~/utils/blog';
+import { useTranslations } from '~/i18n';
 
 import Layout from '~/layouts/PageLayout.astro';
 import BlogIndex from '~/components/blog/BlogIndex.astro';
@@ -16,6 +17,9 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page, tag } = Astro.props as Props;
 
 const currentPage = page.currentPage ?? 1;
+const categories = await findCategories();
+const tags = await findTags();
+const t = useTranslations('ko');
 
 const metadata = {
   title: `'${tag.title}' 태그 게시물${currentPage > 1 ? ` — ${currentPage}페이지` : ''}`,
@@ -26,12 +30,16 @@ const metadata = {
 };
 ---
 
+<!-- Same lead card and sidebar as the other list pages (see the category page). -->
 <Layout metadata={metadata} locales={['ko']}>
   <BlogIndex
-    label="블로그 · 태그"
-    title={`#${tag.title}`}
+    label={`${t('blog.title')} · #${tag.title}`}
+    title={t('blog.subtitle')}
     posts={page.data}
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
+    categories={categories}
+    tags={tags}
+    activeTagSlug={tag.slug}
   />
 </Layout>

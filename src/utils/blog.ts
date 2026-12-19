@@ -249,6 +249,23 @@ export const findCategories = async (): Promise<Array<Taxonomy>> => {
   return Object.values(categories).sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 };
 
+export type TagWithCount = Taxonomy & { count: number };
+
+/** Tags on the Korean posts with how many posts carry each, most used first. */
+export const findTags = async (): Promise<Array<TagWithCount>> => {
+  const posts = await fetchPosts();
+  const tags: Record<string, TagWithCount> = {};
+
+  posts.forEach((post) => {
+    post.tags?.forEach((tag) => {
+      if (!tag?.slug) return;
+      tags[tag.slug] = { ...tag, count: (tags[tag.slug]?.count ?? 0) + 1 };
+    });
+  });
+
+  return Object.values(tags).sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'ko'));
+};
+
 /** */
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
