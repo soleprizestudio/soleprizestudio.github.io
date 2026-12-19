@@ -138,6 +138,7 @@ const ui = {
     'blog.share': '공유',
     'code.before': '이전 방식',
     'code.after': '새 방식',
+    'footer.visitors': '전체 방문자',
 
     'lang.switchTo': 'English로 보기',
   },
@@ -230,6 +231,7 @@ const ui = {
     'blog.share': 'Share',
     'code.before': 'Before',
     'code.after': 'After',
+    'footer.visitors': 'Total visitors',
 
     'lang.switchTo': '한국어로 보기',
   },

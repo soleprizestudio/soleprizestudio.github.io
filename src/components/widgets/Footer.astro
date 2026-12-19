@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { SITE } from 'astrowind:config';
 import { getLocaleFromUrl, localePath } from '~/i18n';
+import SiteVisitors from '~/components/common/SiteVisitors.astro';
 
 interface Link {
   text?: string;
@@ -105,6 +106,7 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote = '', theme 
 
       <div class="text-sm mr-4 dark:text-muted">
         <Fragment set:html={footNote} />
+        <SiteVisitors />
       </div>
     </div>
   </div>

@@ -1,0 +1,71 @@
+---
+import { getLocaleFromUrl, useTranslations } from '~/i18n';
+
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+---
+
+<!-- Hidden until the count arrives, so a failed fetch (or the dev server, which CORS blocks) shows nothing. -->
+<span class="site-visitors text-muted" hidden>
+  · {t('footer.visitors')}
+  <span class="site-visitors-count"></span>
+</span>
+
+<script>
+  // Site-wide visitor total, kept by the same worker as the post view counts under its own key.
+  // The worker already counts a repeat hit from the same visitor once; on top of that each browser
+  // only asks to be counted once a day (Seoul date) and just reads the total otherwise. Local
+  // previews and obvious bots only read.
+  const WORKER_URL = 'https://home-page-cms.soleprizestudio.workers.dev';
+  const KEY = '/site-visitors';
+  const LIVE_HOST = 'soleprizestudio.github.io';
+  const STORAGE_KEY = 'site-visitors-counted-on';
+
+  const seoulDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+
+  function shouldCount(): boolean {
+    if (location.hostname !== LIVE_HOST) return false;
+    if (navigator.webdriver || /bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)) return false;
+    try {
+      return localStorage.getItem(STORAGE_KEY) !== seoulDate();
+    } catch {
+      return false;
+    }
+  }
+
+  async function fetchTotal(): Promise<number | undefined> {
+    const count = shouldCount();
+    try {
+      const res = await fetch(`${WORKER_URL}/views${KEY}${count ? '' : '?read=1'}`);
+      if (!res.ok) return undefined;
+      const data = await res.json();
+      if (typeof data.views !== 'number') return undefined;
+      if (count) {
+        try {
+          localStorage.setItem(STORAGE_KEY, seoulDate());
+        } catch {
+          // Storage blocked: the worker's own de-duplication still applies.
+        }
+      }
+      return data.views;
+    } catch {
+      return undefined;
+    }
+  }
+
+  // One request per page load; client-side navigation reuses it.
+  let total: Promise<number | undefined> | undefined;
+
+  async function showTotal() {
+    const el = document.querySelector<HTMLElement>('.site-visitors');
+    const countEl = el?.querySelector<HTMLElement>('.site-visitors-count');
+    if (!el || !countEl) return;
+    total ??= fetchTotal();
+    const views = await total;
+    if (views === undefined) return;
+    countEl.textContent = views.toLocaleString();
+    el.hidden = false;
+  }
+
+  showTotal();
+  document.addEventListener('astro:page-load', showTotal);
+</script>
