@@ -1,24 +1,46 @@
 ---
+import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, useTranslations } from '~/i18n';
 
 const t = useTranslations(getLocaleFromUrl(Astro.url));
 ---
 
-<!-- Hidden until the count arrives, so a failed fetch (or the dev server, which CORS blocks) shows nothing. -->
-<span class="site-visitors text-muted" hidden>
-  · {t('footer.visitors')}
-  <span class="site-visitors-count"></span>
-</span>
+<!-- Hidden until the counts arrive, so a failed fetch (or the dev server, which CORS blocks) shows nothing. -->
+<div
+  class="site-visitors inline-flex items-center gap-2.5 rounded-full border border-stone-200 bg-white py-1 pl-1 pr-3.5 text-xs text-muted dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+  role="group"
+  aria-label={t('footer.visitors')}
+  hidden
+>
+  <span
+    class="grid h-6 w-6 place-items-center rounded-full bg-[#E8B95F]/25 text-[#9A6A1C] dark:bg-[#E8B95F]/15 dark:text-[#E8B95F]"
+  >
+    <Icon name="tabler:users" class="h-3.5 w-3.5" />
+  </span>
+  <span>
+    {t('footer.today')}
+    <strong class="visitors-today font-semibold tabular-nums text-default dark:text-slate-200"></strong>{
+      t('footer.people')
+    }
+  </span>
+  <span class="h-3 w-px bg-stone-200 dark:bg-white/15" aria-hidden="true"></span>
+  <span>
+    {t('footer.total')}
+    <strong class="visitors-total font-semibold tabular-nums text-default dark:text-slate-200"></strong>{
+      t('footer.people')
+    }
+  </span>
+</div>
 
 <script>
-  // Site-wide visitor total, kept by the same worker as the post view counts under its own key.
-  // The worker already counts a repeat hit from the same visitor once; on top of that each browser
-  // only asks to be counted once a day (Seoul date) and just reads the total otherwise. Local
-  // previews and obvious bots only read.
+  // Visitor counts for the footer, kept by the same worker as the post view counts under keys of
+  // their own: one for all time and one per Seoul date for "today". The worker counts a repeat hit
+  // from the same visitor on the same key once; on top of that each browser asks to be counted only
+  // once a day and just reads the counts otherwise. Local previews and obvious bots only read.
   const WORKER_URL = 'https://home-page-cms.soleprizestudio.workers.dev';
-  const KEY = '/site-visitors';
+  const TOTAL_KEY = '/site-visitors';
   const LIVE_HOST = 'soleprizestudio.github.io';
-  const STORAGE_KEY = 'site-visitors-counted-on';
+  const STORAGE_KEY = 'site-visitors-day-counted';
 
   const seoulDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
 
@@ -32,40 +54,48 @@ const t = useTranslations(getLocaleFromUrl(Astro.url));
     }
   }
 
-  async function fetchTotal(): Promise<number | undefined> {
-    const count = shouldCount();
+  async function views(key: string, count: boolean): Promise<number | undefined> {
     try {
-      const res = await fetch(`${WORKER_URL}/views${KEY}${count ? '' : '?read=1'}`);
+      const res = await fetch(`${WORKER_URL}/views${key}${count ? '' : '?read=1'}`);
       if (!res.ok) return undefined;
       const data = await res.json();
-      if (typeof data.views !== 'number') return undefined;
-      if (count) {
-        try {
-          localStorage.setItem(STORAGE_KEY, seoulDate());
-        } catch {
-          // Storage blocked: the worker's own de-duplication still applies.
-        }
-      }
-      return data.views;
+      return typeof data.views === 'number' ? data.views : undefined;
     } catch {
       return undefined;
     }
   }
 
-  // One request per page load; client-side navigation reuses it.
-  let total: Promise<number | undefined> | undefined;
+  async function fetchCounts(): Promise<{ today: number; total: number } | undefined> {
+    const count = shouldCount();
+    const day = seoulDate();
+    const [today, total] = await Promise.all([views(`${TOTAL_KEY}/${day}`, count), views(TOTAL_KEY, count)]);
+    if (today === undefined || total === undefined) return undefined;
+    if (count) {
+      try {
+        localStorage.setItem(STORAGE_KEY, day);
+      } catch {
+        // Storage blocked: the worker's own de-duplication still applies.
+      }
+    }
+    return { today, total };
+  }
 
-  async function showTotal() {
+  // One request pair per page load; client-side navigation reuses it.
+  let counts: ReturnType<typeof fetchCounts> | undefined;
+
+  async function showCounts() {
     const el = document.querySelector<HTMLElement>('.site-visitors');
-    const countEl = el?.querySelector<HTMLElement>('.site-visitors-count');
-    if (!el || !countEl) return;
-    total ??= fetchTotal();
-    const views = await total;
-    if (views === undefined) return;
-    countEl.textContent = views.toLocaleString();
+    const todayEl = el?.querySelector<HTMLElement>('.visitors-today');
+    const totalEl = el?.querySelector<HTMLElement>('.visitors-total');
+    if (!el || !todayEl || !totalEl) return;
+    counts ??= fetchCounts();
+    const result = await counts;
+    if (!result) return;
+    todayEl.textContent = result.today.toLocaleString();
+    totalEl.textContent = result.total.toLocaleString();
     el.hidden = false;
   }
 
-  showTotal();
-  document.addEventListener('astro:page-load', showTotal);
+  showCounts();
+  document.addEventListener('astro:page-load', showCounts);
 </script>

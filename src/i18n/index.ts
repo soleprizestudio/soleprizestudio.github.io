@@ -139,7 +139,10 @@ const ui = {
     'blog.share': '공유',
     'code.before': '이전 방식',
     'code.after': '새 방식',
-    'footer.visitors': '전체 방문자',
+    'footer.visitors': '방문자',
+    'footer.today': '오늘',
+    'footer.total': '총',
+    'footer.people': '명',
 
     'lang.switchTo': 'English로 보기',
   },
@@ -233,7 +236,10 @@ const ui = {
     'blog.share': 'Share',
     'code.before': 'Before',
     'code.after': 'After',
-    'footer.visitors': 'Total visitors',
+    'footer.visitors': 'Visitors',
+    'footer.today': 'Today',
+    'footer.total': 'Total',
+    'footer.people': '',
 
     'lang.switchTo': '한국어로 보기',
   },
