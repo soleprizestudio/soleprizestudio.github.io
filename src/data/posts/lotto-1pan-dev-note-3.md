@@ -6,9 +6,9 @@ tags:
   - 로또 1판
   - 개발
 image: '~/assets/images/lotto-1pan-dev-note-3-thumbnail.jpg'
-publishDate: '2026.12.19'
+publishDate: 2026-12-19T07:00:00.000Z
 author: '평발'
-draft: true
+draft: false
 ---
 
 1.0.4를 낸 게 8월 초였다. 그 뒤로 넉 달 넘게 붙잡고 있던 1.1.0을 12월 19일 새벽에 App Store Connect에 올렸다.
