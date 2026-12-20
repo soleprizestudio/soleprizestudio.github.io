@@ -56,7 +56,9 @@ const t = useTranslations(getLocaleFromUrl(Astro.url));
 
   async function views(key: string, count: boolean): Promise<number | undefined> {
     try {
-      const res = await fetch(`${WORKER_URL}/views${key}${count ? '' : '?read=1'}`);
+      // The total's address is the same every day, so a browser or in-app webview that keeps an
+      // old answer would show yesterday's total next to a fresh "today". Never reuse a response.
+      const res = await fetch(`${WORKER_URL}/views${key}${count ? '' : '?read=1'}`, { cache: 'no-store' });
       if (!res.ok) return undefined;
       const data = await res.json();
       return typeof data.views === 'number' ? data.views : undefined;
@@ -77,7 +79,8 @@ const t = useTranslations(getLocaleFromUrl(Astro.url));
         // Storage blocked: the worker's own de-duplication still applies.
       }
     }
-    return { today, total };
+    // Everyone counted today is part of the total too, so the total can never be the smaller one.
+    return { today, total: Math.max(total, today) };
   }
 
   // One request pair per page load; client-side navigation reuses it.
