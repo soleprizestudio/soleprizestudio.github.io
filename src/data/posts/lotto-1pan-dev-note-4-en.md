@@ -57,7 +57,7 @@ The old approach put an invisible marker at the top of the list and read how far
 
 On the unfolded Duo I fixed the left list at a large size and removed the drag handle. The screen is wide, so there was no reason to shrink the list. Instead, folding the phone again brings the list back to the size you had before you unfolded it.
 
-I moved the settings and current-location buttons to the bottom of the vertical bar on the right of the screen, because that's easier to reach. It's the official spot where the system draws a toolbar at the bottom of the bar, so no tricks were needed. The route card now spans from the right of the list to just before this bar, and I lined its bottom edge up with the bottom edge of the button group. I first set that distance to 30pt, but measuring the screen pixel by pixel showed it was about 8pt too high, so I changed it to 22pt.
+I moved the settings and current-location buttons to the bottom of the vertical bar on the right of the screen, because that's easier to reach. It's the official spot where the system draws a toolbar at the bottom of the bar, so no tricks were needed. The route card now spans from the right of the list to just before this bar, and I lined its bottom edge up with the bottom edge of the button group. I first set the card's distance from the bottom of the screen to 30pt, but measuring the screen pixel by pixel showed it sat about 8pt higher than the buttons, so I changed it to 22pt.
 
 <figure>
   <img src="/images/posts/lotto-1pan-dev-note-4/duo-unfolded-home-before-after.webp" alt="The home screen on an unfolded iPhone Duo, 1.1.0 on top and 1.1.2 below" width="1200" height="1712" loading="lazy" />
@@ -76,9 +76,9 @@ I moved the settings and current-location buttons to the bottom of the vertical 
 * I removed the X button from the location permission panel. It closes when you swipe it down or tap outside, so the button wasn't needed. VoiceOver can still close it.
 * I also considered putting a banner every three rows in the list. AdMob officially supports banners inside a scrolling list, but its documentation doesn't clearly say whether several banners on one screen are fine. I decided to keep the single banner as it is.
 
-## 1.1.2 — The padlock I met again after uploading
+## 1.1.2 — I ran into the padlock again after uploading
 
-I'd uploaded 1.1.1 and was taking new App Store screenshots. The period tabs Last 5, Last 10 and All open after you watch an ad, but the locked segments showed no padlock. I knew about the problem, but 1.1.1 went up without the fix.
+I'd uploaded 1.1.1 and was taking new App Store screenshots. The period tabs Last 5, Last 10 and All open after you watch an ad, but the locked segments showed no padlock. I'd even written in the [1.1.0 retrospective](/en/posts/lotto-1pan-dev-note-3/) that I couldn't put a padlock on locked segments, so it was a problem I already knew about. 1.1.1 went up without the fix anyway.
 
 The iOS 26 system segmented control strips out SF Symbols mixed into a segment's text. So I drew the padlock and the tab name together as a single image and put that in the segment. Locked segments also get dimmed text. I thought about moving the padlock on the sort button (by distance / by wins) to the front like the draw tabs, but there the swap arrow appears in the same spot once it's unlocked, so keeping it at the end was right.
 
@@ -100,6 +100,8 @@ My first thought was to block rotation. But even with only portrait allowed in I
 ## Wrapping up
 
 These two versions don't have a single new feature. But put the 1.1.0 screenshots next to the new ones and the difference is quite big. The card fills the width, the buttons sit where your hand reaches, and locked segments show a padlock. None of it makes a feature list, but I think these are the things people using the app notice first.
+
+The Duo has three screens to get right: folded, unfolded, and unfolded and turned upright. That's why it took so much work this time.
 
 _This post was written with AI's help, based on notes I kept during development._
 
