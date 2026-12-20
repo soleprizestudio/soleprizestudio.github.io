@@ -95,8 +95,6 @@ One more thing came up while taking the screenshots. Turn the unfolded Duo uprig
 
 My first thought was to block rotation. But even with only portrait allowed in Info.plist, the Duo just rotated anyway. On a device whose size changes, the app has to cope with the new size. So instead of blocking it, I made the app cope. The wide layout with the list on the left is now used only on screens at least 600 wide that are also wider than they are tall; tall screens float the list at the bottom, like on an iPhone.
 
-> Lesson: put off a known bug until "later" and you'll meet it again after uploading. This time it cost me an extra version.
-
 ## Wrapping up
 
 These two versions don't have a single new feature. But put the 1.1.0 screenshots next to the new ones and the difference is quite big. The card fills the width, the buttons sit where your hand reaches, and locked segments show a padlock. None of it makes a feature list, but I think these are the things people using the app notice first.
